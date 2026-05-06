@@ -9,7 +9,7 @@ from vector import eq
 
 class BaseShip(Entity):
     """
-    Classe de base pour tout les bateaux.
+    Generic class for all ships.
     """
     TYPE: EntityType = EntityType.ENEMY
     BASE_LIFE: int = 100
