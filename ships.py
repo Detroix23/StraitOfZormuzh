@@ -1,11 +1,10 @@
 from entity import Entity
 from entity import EntityType
-import enum
-from maths import Vector2D
+from vector import Vector2D
 from entity import IdAssigner
 from constants import *
 import pyxel
-from maths import eq
+from vector import eq
 
 
 class CargoShip(Entity):
@@ -15,7 +14,7 @@ class CargoShip(Entity):
     TYPE: EntityType = EntityType.ENEMY
     BASE_LIFE: int = 100
     id: int
-    parent_app: 'App'
+    parent_app: 'App' 
     life: int
     position: Vector2D
     rotation: float

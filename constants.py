@@ -1,4 +1,4 @@
-from maths import Vector2D
+from vector import Vector2D
 from typing import Final
 
 
@@ -34,3 +34,7 @@ BUILD_TILES_GROUND: set[tuple[int, int]] = {
     (4, 8),
     (5, 9),
 }
+
+
+WINDOW_HEIGHT: int = 160
+WINDOW_WIDTH: int = 128

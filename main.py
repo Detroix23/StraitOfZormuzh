@@ -6,14 +6,13 @@ Tower defense.
 """
 
 import random
-import abc
 import enum
 from typing import Final
 import pyxel
-from ships import * # replace later with just "import ships", as this isn't clean i guess ?
-from entity import Entity
-from maths import Vector2D
-from constants import *
+from ships import CargoShip, WarShip, OilShip 
+from entity import Entity, EntityType, IdAssigner
+from vector import Vector2D, eq
+from constants import PYXRES, BUILD_TILES_GROUND, TRANSPARENCY, WINDOW_HEIGHT, WINDOW_WIDTH
 
 class Tower(enum.Enum):
     DRONE = 0
@@ -283,8 +282,8 @@ class App:
         Crée et lance `App`.
         """
         pyxel.init(
-            width=128,
-            height=128,
+            width=WINDOW_WIDTH,
+            height=WINDOW_HEIGHT,
             title="Détroit de Zormuzh.",
             fps=30,
             quit_key=pyxel.KEY_ESCAPE,
@@ -330,12 +329,10 @@ class App:
                 self.wave_spawns += 1
         
         if self.wave_spawns >= self.wave + 5:
-            print("Wave out !")
             self.wave_out = True
             self.wave_spawns = 0
 
     def start_pause(self) -> None:
-        print("Pause !")
         self.wave += 1
         self.wave_out = False
         self.pause_time = self.WAVE_PAUSE
@@ -350,14 +347,12 @@ class App:
         if self.state == GameState.GAME_OVER:
             pass
         elif self.state == GameState.PAUSE or self.pause_time > 0:
-            # print("Pause...")
             self.state = GameState.PAUSE
             self.pause_time -= 1
             if self.pause_time == 0:
                 self.state = GameState.WAVE
 
         elif self.wave_out:
-            # print("Cleaning...")
             remains_enemies: bool = False
             for entity in self.entities:
                 if entity.get_type() == EntityType.ENEMY:
@@ -367,7 +362,6 @@ class App:
                 self.start_pause()
 
         else:
-            # print("Spawning...")
             self.state = GameState.WAVE
             self.spawn()
 
@@ -417,8 +411,8 @@ class App:
                 0,
                 0.0,
                 0.0,
-                128,
-                128,
+                WINDOW_WIDTH,
+                WINDOW_HEIGHT,
             )
 
             
@@ -435,10 +429,10 @@ class App:
 
             for line, text in enumerate(texts):
                 pyxel.text(
-                    1,
-                    1 + line * 8,
+                    6,
+                    133 + line * 8,
                     text,
-                    pyxel.COLOR_BLACK,
+                    pyxel.COLOR_WHITE,
                 )
 
 def tilemap_pixels() -> None:

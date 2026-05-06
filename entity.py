@@ -1,6 +1,6 @@
 import enum
 import abc
-from maths import Vector2D
+from vector import Vector2D
 
 
 class EntityType(enum.Enum):
