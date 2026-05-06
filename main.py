@@ -149,6 +149,16 @@ BUILD_TILES_GROUND: set[tuple[int, int]] = {
     (5, 9),
 }
 
+class Explosion(Entity):
+    """
+    Effet d'`Explosion`.
+    """
+    SPRITE_POSITION: Final[tuple[int, int]] = ()
+
+    life: int
+    position: Vector2D
+
+
 class ShotDrone(Entity):
     """
     Tir 1. Tir de la tourelle lance-drone.
@@ -684,6 +694,8 @@ class App:
         self.wave = 1
 
         pyxel.load(PYXRES)
+
+        pyxel.playm(msc=0, loop=True)
 
         pyxel.run(self.update, self.draw)
 
