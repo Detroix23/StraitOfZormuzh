@@ -420,7 +420,7 @@ class App:
                 128,
                 128,
             )
-            self.mouse.draw()
+
             
             for entity in self.entities:
                 entity.draw()
@@ -429,6 +429,7 @@ class App:
                 f"lifes:{self.life}",
                 f"waves:{self.wave}",
             ]
+            self.mouse.draw()
             if self.pause_time > 0:
                 texts.append(f"pause:{self.pause_time}")
 
