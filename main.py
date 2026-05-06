@@ -432,7 +432,7 @@ class App:
                     6,
                     133 + line * 8,
                     text,
-                    pyxel.COLOR_WHITE,
+                    pyxel.COLOR_GREEN,
                 )
 
 def tilemap_pixels() -> None:
