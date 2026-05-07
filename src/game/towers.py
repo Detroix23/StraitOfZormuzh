@@ -10,9 +10,9 @@ if TYPE_CHECKING:
     from game.app import App
 from maths.vectors import Vector2D
 from maths.floats import eq
-from game.entity import Entity, EntityType
 from game.constants import TRANSPARENCY
-
+from game.entity import Entity, EntityType
+from game.effects import Explosion
 
 class BaseTower(Entity):
     """
@@ -58,6 +58,9 @@ class BaseTower(Entity):
     def get_id(self) -> int:
         return self.id
     
+    def set_id(self, id: int) -> None:
+        self.id = id
+
     def get_position(self) -> Vector2D:
         return self.position
 
@@ -144,6 +147,9 @@ class ShotDrone(Entity):
     def get_id(self) -> int:
         return self.id
     
+    def set_id(self, id: int) -> None:
+        self.id = id
+
     def get_life(self) -> int:
         return self.life
 
@@ -164,7 +170,10 @@ class ShotDrone(Entity):
         ):
             self.life = 0
             self.target.increment_life(-self.DAMAGE)
-
+            self.parent_app.set_id(Explosion(
+                self.position.clone(),
+                speed=2,
+            ))
         
         # Mouvement.
         inertia: Vector2D = (

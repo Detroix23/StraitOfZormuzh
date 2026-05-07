@@ -19,6 +19,9 @@ class Entity(abc.ABC):
     def get_id(self) -> int: ...
 
     @abc.abstractmethod
+    def set_id(self, id: int) -> None: ...
+
+    @abc.abstractmethod
     def get_type(self) -> EntityType: ...
 
     @abc.abstractmethod

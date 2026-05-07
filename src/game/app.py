@@ -29,7 +29,7 @@ class App:
     """
     # `App` principale du jeu.
     """
-    WAVE_PAUSE: int = 300
+    WAVE_PAUSE: int = 250
     
     mouse: Mouse
     state: GameState
@@ -164,7 +164,7 @@ class App:
         for effect in self.effects.get_registered():
             effect.update()
             if effect.get_life() <= 0:
-                self.entities.delete_id(effect.get_id())
+                self.effects.delete_id(effect.get_id())
 
         # Debug informations.
         if self.debug:
@@ -220,6 +220,9 @@ class App:
             for entity in self.entities.get_registered():
                 entity.draw()
 
+            for effect in self.effects.get_registered():
+                effect.draw()
+
             # Colonne 1.
             texts: list[str] = [
                 f"{chr(random.randint(35, 127))}lifes:{self.life}",
@@ -238,7 +241,7 @@ class App:
 
             # Colonne 2.
             entities: list[Entity] = self.entities.get_registered()
-            texts = [hex(id(entities[-i])) for i in range(1, min(4, len(entities)))]
+            texts = [hex(id(entities[len(entities) - i - 1])) for i in range(min(3, len(entities)))]
             for line, text in enumerate(texts):
                 pyxel.text(
                     73,

@@ -18,7 +18,10 @@ class Effect(abc.ABC):
 		"""
 		Get identifier, unique amongst all `Effect`.
 		"""
- 
+
+	@abc.abstractmethod
+	def set_id(self, id: int) -> None: ...
+
 	@abc.abstractmethod
 	def get_position(self) -> Vector2D:
 		"""
@@ -58,31 +61,42 @@ class Effect(abc.ABC):
 
 class Explosion(Effect):
 	"""
-	# 'Effect' ambiant géneral pour des `Explosion` moyennes. 
+	# `Effect` ambiant géneral pour des `Explosion` moyennes. 
 	""" 
 	SPRITE_IMAGE: int = 0
 	SPRITE_POSITION: tuple[int, int] = (0, 48)
 	SPRITE_SIZE: tuple[int, int] = (16, 16)
+	ANIMATION_LENGTH: int = 6
 
 	id: int
 	position: Vector2D
-	animation_length: int
 	animation_frame: int
-	life: int
+	speed: int
 	scale: float
+	rotation: float
+	life: int
 
 	def __init__(
 		self,
 		position: Vector2D,
-		animation_length: int,
+		speed: int = 1,
 		scale: float = 1.0,
+		rotation: float = 0.0,
 		life: int | None = None,
 	) -> None:
 		self.position = position
-		self.animation_length = animation_length
 		self.animation_frame = 0
-		self.life = life if life is not None else animation_length
+		self.speed = speed
+		self.scale = scale
+		self.rotation = rotation
+		self.life = life if life is not None else self.ANIMATION_LENGTH * self.speed
 		
+	def get_id(self) -> int:
+		return self.id
+
+	def set_id(self, id: int) -> None:
+		self.id = id
+
 	def get_position(self) -> Vector2D:
 		return self.position
 	
@@ -90,14 +104,14 @@ class Explosion(Effect):
 		return self.animation_frame
 	
 	def get_animation_length(self) -> int:
-		return self.animation_length
+		return self.ANIMATION_LENGTH
 	
 	def get_life(self) -> int:
 		return self.life
 	
 	def update(self) -> None:
 		self.life = max(0, self.life - 1)
-		self.animation_frame = (self.animation_frame + 1) % self.animation_length
+		self.animation_frame = (self.animation_frame + 1) % (self.ANIMATION_LENGTH * self.speed)
 		return
 
 	def draw(self) -> None:
@@ -105,10 +119,12 @@ class Explosion(Effect):
 			self.position.x - self.SPRITE_SIZE[0] // 2,
 			self.position.y - self.SPRITE_SIZE[1] // 2,
 			self.SPRITE_IMAGE,
-			self.SPRITE_POSITION[0] + self.animation_frame * self.SPRITE_SIZE[0],
+			self.SPRITE_POSITION[0] + self.animation_frame // self.speed * self.SPRITE_SIZE[0],
 			self.SPRITE_POSITION[1],
 			self.SPRITE_SIZE[0],
 			self.SPRITE_SIZE[1],
 			colkey=TRANSPARENCY,
+			scale=self.scale,
+			rotate=self.rotation,
 		)
 		return 

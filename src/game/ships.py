@@ -42,6 +42,9 @@ class BaseShip(Entity):
     def get_id(self) -> int:
         return self.id
 
+    def set_id(self, id: int) -> None:
+        self.id = id
+
     def get_type(self) -> EntityType:
         return self.TYPE
 

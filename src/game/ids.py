@@ -63,6 +63,7 @@ class IdAssigner(Generic[_T_ASSIGNER]):
             current += 1
         assert current not in self.ids.keys()
         self.ids[current] = receiver
+        receiver.set_id(current)
         return current
 
     def delete_id(self, id: int) -> _T_ASSIGNER | None:
