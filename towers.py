@@ -1,9 +1,16 @@
+# Built-in imports
 import enum
+from typing import TYPE_CHECKING, Callable 
+
+# External imports
 import pyxel
+
+# Internal imports
+if TYPE_CHECKING:
+    from main import App
 from entity import Entity, EntityType, IdAssigner
 from vector import Vector2D, eq
 from constants import TRANSPARENCY
-
 
 class Tower(enum.Enum):
     DRONE = 0
@@ -94,6 +101,7 @@ class BaseTower (Entity):
     TYPE: EntityType = EntityType.TOWER
     RELOAD: int 
     TEXTURE_ID: tuple[int, int]
+    #PROJECTILE_FACTORY: Callable[[Vector2D, Entity], Entity]
 
     id: int
     parent_app: 'App'
@@ -101,11 +109,13 @@ class BaseTower (Entity):
     position: Vector2D
     reload_time: int
 
-
+    @staticmethod
+    def spawn_projectile(position: Vector2D, target: Entity) -> Entity:
+        ...
 
     def __init__(
         self, 
-        parent_app: 'App', 
+        parent_app: 'App',
         position: Vector2D
     ) -> None:
         self.id = IdAssigner.get_for(self)
@@ -129,7 +139,17 @@ class BaseTower (Entity):
     def get_type(self) -> EntityType:
         return self.TYPE
 
+  
 
+    def shoot(self, target: Entity) -> None:        
+        if self.reload_time == 0:
+            self.parent_app.entity_add((self.spawn_projectile)(
+                self.position.clone(),
+                target,
+            ))
+            self.reload_time = self.RELOAD
+
+    
 
     def update(self) -> None:
         # Rechargement.
@@ -158,8 +178,6 @@ class BaseTower (Entity):
             colkey=TRANSPARENCY,
         )
 
-
-
 class TowerDrone(BaseTower):
     """
     Tour 1. Tourelle lance-drone.
@@ -167,13 +185,15 @@ class TowerDrone(BaseTower):
     RELOAD: int = 20
     TEXTURE_ID: tuple[int, int] = (56,64)
 
-    
-    def shoot(self, target: Entity) -> None:
-        if self.reload_time == 0:
-            self.parent_app.entity_add(ShotDrone(
-                self.position.clone(),
-                target,
-            )) 
-            self.reload_time = self.RELOAD
 
-    
+
+    @staticmethod
+    def spawn_projectile(position, target):
+        return ShotDrone(position, target)
+
+    def __init__(
+        self, 
+        parent_app: 'App', 
+        position: Vector2D
+    ) -> None:
+        super().__init__(parent_app, position)

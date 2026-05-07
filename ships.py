@@ -1,9 +1,14 @@
-from entity import Entity
-from entity import EntityType
+from typing import TYPE_CHECKING
+import pyxel
+
+if TYPE_CHECKING:
+    from main import App
+
+
+from entity import Entity, EntityType
 from vector import Vector2D
 from entity import IdAssigner
-from constants import *
-import pyxel
+from constants import PATH, START_POSITION, TRANSPARENCY
 from vector import eq
 
 
@@ -105,6 +110,9 @@ class CargoShip(BaseShip):
     BASE_LIFE: int = 100
     SPRITE_ID: tuple[int, int] = (32, 16)
 
+    def __init__(self, parent_app: 'App') -> None:
+        super().__init__(parent_app)
+
 class OilShip(BaseShip):
     """
     Ennemi 2. Pétrolier.
@@ -112,9 +120,15 @@ class OilShip(BaseShip):
     BASE_LIFE: int = 150
     SPRITE_ID: tuple[int, int] = (16,16)
 
+    def __init__(self, parent_app: 'App') -> None:
+        super().__init__(parent_app)
+
 class WarShip(BaseShip):
     """
     Ennemi 3. Bateau de Guerre.
     """
     BASE_LIFE: int = 250
     SPRITE_ID: tuple[int, int] = (48,16)
+
+    def __init__(self, parent_app: 'App') -> None:
+        super().__init__(parent_app)
