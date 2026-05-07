@@ -11,7 +11,7 @@ if TYPE_CHECKING:
     from game.app import App
 from maths.vectors import Vector2D
 from maths.floats import eq
-from game.entity import Entity, EntityType, IdAssigner
+from game.entity import Entity, EntityType
 from game.constants import PATH, START_POSITION, TRANSPARENCY
 
 
@@ -31,7 +31,7 @@ class BaseShip(Entity):
     index_node: int
 
     def __init__(self, parent_app: 'App') -> None:
-        self.id = IdAssigner.get_for(self)
+        self.id = parent_app.set_id(self)
         self.parent_app = parent_app
         self.life = self.BASE_LIFE
         self.position = START_POSITION

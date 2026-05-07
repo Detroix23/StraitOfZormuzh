@@ -10,4 +10,4 @@ src/game/__init__.py
 Le sous-module `game` héberge la base du jeu: logique et interface.
 """
 
-from . import constants, app, entity, inputs, ships, towers
+from . import constants, app, ids, effects, entity, inputs, ships, towers

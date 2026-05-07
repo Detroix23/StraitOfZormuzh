@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from game.app import App
 from maths.vectors import Vector2D
 from maths.floats import eq
-from game.entity import Entity, EntityType, IdAssigner
+from game.entity import Entity, EntityType
 from game.constants import TRANSPARENCY
 
 
@@ -29,7 +29,14 @@ class BaseTower(Entity):
     reload_time: int
 
     @staticmethod
-    def spawn_projectile(position: Vector2D, target: Entity) -> Entity:
+    def spawn_projectile(
+        parent_app: 'App', 
+        position: Vector2D, 
+        target: Entity
+    ) -> Entity:
+        """
+        Methode statique usitée pour faire naitre le tir de la tour.
+        """
         ...
 
     def __init__(
@@ -37,7 +44,12 @@ class BaseTower(Entity):
         parent_app: 'App',
         position: Vector2D
     ) -> None:
-        self.id = IdAssigner.get_for(self)
+        """
+        Instancie une tour.
+
+        **Automatiquement assigné un ID et enregistré dans le registre d'entité.**
+        """
+        self.id = parent_app.set_id(self)
         self.parent_app = parent_app
         self.position = position
         self.range = 60.0
@@ -60,10 +72,11 @@ class BaseTower(Entity):
 
     def shoot(self, target: Entity) -> None:        
         if self.reload_time == 0:
-            self.parent_app.entity_add((self.spawn_projectile)(
+            (self.spawn_projectile)(
+                self.parent_app,
                 self.position.clone(),
                 target,
-            ))
+            )
             self.reload_time = self.RELOAD
     
     def update(self) -> None:
@@ -71,7 +84,7 @@ class BaseTower(Entity):
         self.reload_time = max(0, self.reload_time - 1)
 
         # Determiner cible.
-        for target in self.parent_app.entities:
+        for target in self.parent_app.entities.get_registered():
             if target.get_type() == EntityType.ENEMY:
                 distance: float = (
                     target.get_position() 
@@ -100,6 +113,8 @@ class ShotDrone(Entity):
     """
     TYPE: EntityType = EntityType.SHOT
     DAMAGE: int = 15
+    
+    parent_app: 'App'
     id: int
     life: int
     speed: float
@@ -109,10 +124,17 @@ class ShotDrone(Entity):
 
     def __init__(
         self, 
+        parent_app: 'App',
         position: Vector2D,
         target: Entity
     ) -> None:
-        self.id = IdAssigner.get_for(self)
+        """
+        Instancie le tir d'une tourelle lance-drone.
+        
+        **Automatiquement assigné un ID et enregistré dans le registre d'entité.**
+        """
+        self.parent_app = parent_app
+        self.id = parent_app.set_id(self)
         self.life = 1
         self.speed = 3.0
         self.position = position
@@ -175,14 +197,18 @@ class ShotDrone(Entity):
 
 class TowerDrone(BaseTower):
     """
-    Tour 1. Tourelle lance-drone.
+    # Tour 1. Tourelle lance-drone.
     """
     RELOAD: int = 20
     TEXTURE_ID: tuple[int, int] = (56, 64)
 
     @staticmethod
-    def spawn_projectile(position: Vector2D, target: Entity) -> ShotDrone:
-        return ShotDrone(position, target)
+    def spawn_projectile(
+        parent_app: 'App', 
+        position: Vector2D, 
+        target: Entity
+    ) -> ShotDrone:
+        return ShotDrone(parent_app, position, target)
 
     def __init__(
         self, 

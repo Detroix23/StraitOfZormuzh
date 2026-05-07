@@ -47,15 +47,15 @@ class Mouse:
             ) 
 
             if tile in BUILD_TILES_GROUND:
-                if position not in self.parent_app.slots:       
+                if position not in self.parent_app.slots:     
                     self.parent_app.slots.add(position)
-                    self.parent_app.entity_add(TowerDrone(
+                    TowerDrone(
                         self.parent_app,
                         Vector2D(
                             position[0],
                             position[1],
                         )
-                    ))
+                    )
 
     def draw(self) -> None:
         # Souris.

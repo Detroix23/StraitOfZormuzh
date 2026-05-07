@@ -3,6 +3,7 @@
 app.py
 """
 # Built-in imports
+import sys
 import random
 import enum
 
@@ -10,10 +11,13 @@ import enum
 import pyxel
 
 # Internal imports
-from game.ships import CargoShip, WarShip, OilShip 
-from game.entity import Entity, EntityType, IdAssigner
 from game.constants import PYXRES_PATH, WINDOW_HEIGHT, WINDOW_WIDTH
+from game.ids import IdAssigner, SupportId
+from game.entity import Entity, EntityType
+from game.ships import CargoShip, WarShip, OilShip
+from game.effects import Effect
 from game.inputs import Mouse
+
 
 class GameState(enum.Enum):
     PAUSE = 0
@@ -29,14 +33,18 @@ class App:
     
     mouse: Mouse
     state: GameState
-    pause_time: int
-    wave_spawns: int
-    wave_out: bool
-    entities: list[Entity]
+    entities: IdAssigner[Entity]
+    effects: IdAssigner[Effect]
+
     life: int
     slots: set[tuple[int, int]]
     wave: int
+    pause_time: int
+    wave_spawns: int
+    wave_out: bool
 
+    debug: bool
+    entities_monitor: str
 
     def __init__(self) -> None:
         """
@@ -50,15 +58,19 @@ class App:
             quit_key=pyxel.KEY_ESCAPE,
         )
         self.mouse = Mouse(parent_app=self)
-
         self.state = GameState.PAUSE
-        self.pause_time = self.WAVE_PAUSE
-        self.wave_spawns = 0
-        self.wave_out = False
-        self.entities = []
+        self.entities = IdAssigner[Entity]("Entities")
+        self.effects = IdAssigner[Effect]("Effects")
+
         self.life = 5
         self.slots = set()
         self.wave = 1
+        self.pause_time = self.WAVE_PAUSE
+        self.wave_spawns = 0
+        self.wave_out = False
+
+        self.debug = True
+        self.entities_monitor = ""
 
         try:
             pyxel.load(str(PYXRES_PATH))
@@ -72,26 +84,27 @@ class App:
 
         pyxel.run(self.update, self.draw)
 
-    def entity_add(self, entity: Entity) -> None:
-        self.entities.append(entity)
+    def set_id(self, new: SupportId) -> int:
+        # print(f"(?) game.app.App.set_id(new={new}) Setting.")
+        if isinstance(new, Effect):
+            return self.effects.get_id_for(new)
+        elif isinstance(new, Entity):  # pyright: ignore[reportUnnecessaryIsInstance]
+            return self.entities.get_id_for(new)
+        else:
+            print(f"(!) game.app.App.set_id(new={new}) Doesn't support id.")
+            return -1
 
     def spawn(self) -> None:
         if pyxel.frame_count % 16 == 0:
             rand: int = random.randint(1, 100)
             if rand < 40:
-                self.entity_add(
-                    CargoShip(parent_app=self)
-                )
+                CargoShip(parent_app=self)
                 self.wave_spawns += 1
             elif rand >= 40 and rand < 75:
-                self.entity_add(
-                    OilShip(parent_app=self)
-                )
+                OilShip(parent_app=self)
                 self.wave_spawns += 1
             elif rand >= 75 and rand < 90:
-                self.entity_add(
-                    WarShip(self)
-                )
+                WarShip(self)
                 self.wave_spawns += 1
         
         if self.wave_spawns >= self.wave + 5:
@@ -120,7 +133,7 @@ class App:
 
         elif self.wave_out:
             remains_enemies: bool = False
-            for entity in self.entities:
+            for entity in self.entities.get_registered():
                 if entity.get_type() == EntityType.ENEMY:
                     remains_enemies = True
             
@@ -134,12 +147,20 @@ class App:
         if self.life <= 0:
             self.state = GameState.GAME_OVER
 
-        for entity in self.entities:
+        for entity in self.entities.get_registered():
             entity.update()
             if entity.get_life() <= 0:
-                IdAssigner.delete(entity)
-                self.entities.remove(entity)
+                self.entities.delete_id(entity.get_id())
         
+        if self.debug:
+            entities_lines: int = len(self.entities_monitor.splitlines())
+            self.entities_monitor = str(self.entities)
+            sys.stdout.write(f"\x1b[{entities_lines}A")
+            sys.stdout.write(f"\x1b[J")
+            sys.stdout.write(f"{self.entities_monitor}\n")
+            sys.stdout.flush()
+
+
     def draw(self) -> None:
         """
         Dessine l'application.
@@ -152,7 +173,7 @@ class App:
             texts: list[str] = [
                 "Game over...",
                 "Ils ont pu s'echapper!",
-                "Vous serez execute...",
+                "Vous serez executé...",
             ]
 
             for line, text in enumerate(texts):
@@ -181,18 +202,16 @@ class App:
                 WINDOW_HEIGHT,
             )
 
-            
-            for entity in self.entities:
+            for entity in self.entities.get_registered():
                 entity.draw()
 
             texts: list[str] = [
                 f"lifes:{self.life}",
                 f"waves:{self.wave}",
             ]
-            self.mouse.draw()
-            if self.pause_time > 0:
+            if self.state == GameState.PAUSE:
                 texts.append(f"pause:{self.pause_time}")
-
+            
             for line, text in enumerate(texts):
                 pyxel.text(
                     6,
@@ -201,7 +220,4 @@ class App:
                     pyxel.COLOR_GREEN,
                 )
 
-def tilemap_pixels() -> None:
-    for y in range(16):
-        for x in range(16):
-            print(f"{x},{y}: {pyxel.tilemaps[0].pget(x, y)}")
+            self.mouse.draw()
