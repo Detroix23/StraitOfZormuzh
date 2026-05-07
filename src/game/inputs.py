@@ -16,16 +16,19 @@ from game.towers import TowerDrone
 
 class Mouse:
     """
-    Gère la souris.
+    Gère la souris, clicks et affichage.
     """
     MOUSE_COLOR: int = pyxel.COLOR_GREEN
+    RADAR_SPIN_SPEED: float = 3.0
 
     parent_app: 'App'
     click_time: int
+    radar_spin_frame: int
 
     def __init__(self, parent_app: 'App') -> None:
         self.parent_app = parent_app
         self.click_time = 0
+        self.radar_spin_frame = 0
 
     def update(self) -> None:
         # Décors.
@@ -34,6 +37,9 @@ class Mouse:
 
         if self.click_time > 0:
             self.click_time -= 1
+
+        if pyxel.btn(pyxel.MOUSE_BUTTON_RIGHT):
+            self.radar_spin_frame += 1
 
         # Construction.
         if pyxel.btnp(pyxel.MOUSE_BUTTON_LEFT):
@@ -59,18 +65,18 @@ class Mouse:
 
     def draw(self) -> None:
         # Souris.
-        pyxel.rect(
+        pyxel.line(
             pyxel.mouse_x,
             0.0,
-            1.0,
+            pyxel.mouse_x,
             pyxel.height,
             self.MOUSE_COLOR,
         )
-        pyxel.rect(
+        pyxel.line(
             0.0,
             pyxel.mouse_y,
             pyxel.width,
-            1.0,
+            pyxel.mouse_y,
             self.MOUSE_COLOR,
         )
         if self.click_time > 0:

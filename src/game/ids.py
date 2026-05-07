@@ -32,9 +32,15 @@ class IdAssigner(Generic[_T_ASSIGNER]):
         """
         if len(self.ids) == 0:
             return f"IdAssigner[{self.name}]: ∅"
-        
+
         return (f"IdAssigner[{self.name}]:\n"
             + "\n".join([f"- {id}: {key}" for id, key in self.ids.items()]))
+
+    def clear(self) -> None:
+        """
+        Réinitialise le registre d'identifiants.
+        """
+        self.ids = dict()
 
     def get_registered(self) -> list[_T_ASSIGNER]:
         return list(self.ids.values())

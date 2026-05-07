@@ -124,34 +124,49 @@ class App:
         self.mouse.update()
 
         if self.state == GameState.GAME_OVER:
-            pass
+            self.entities.clear()
+            self.effects.clear()
+
         elif self.state == GameState.PAUSE or self.pause_time > 0:
             self.state = GameState.PAUSE
             self.pause_time -= 1
             if self.pause_time == 0:
                 self.state = GameState.WAVE
 
-        elif self.wave_out:
-            remains_enemies: bool = False
-            for entity in self.entities.get_registered():
-                if entity.get_type() == EntityType.ENEMY:
-                    remains_enemies = True
-            
-            if not remains_enemies:
-                self.start_pause()
+        elif self.state == GameState.WAVE:
+            if self.wave_out:
+                remains_enemies: bool = False
+                for entity in self.entities.get_registered():
+                    if entity.get_type() == EntityType.ENEMY:
+                        remains_enemies = True
+                
+                if not remains_enemies:
+                    self.start_pause()
+
+            else:
+                self.spawn()
 
         else:
-            self.state = GameState.WAVE
-            self.spawn()
+            print(f"(!) game.app.App.update() Unknown state ({self.state}). Going back to pause.")
+            self.start_pause()
 
+
+        # Attributes checks.
         if self.life <= 0:
             self.state = GameState.GAME_OVER
 
+        # Entity and effect updater and garbage collector.
         for entity in self.entities.get_registered():
             entity.update()
             if entity.get_life() <= 0:
                 self.entities.delete_id(entity.get_id())
         
+        for effect in self.effects.get_registered():
+            effect.update()
+            if effect.get_life() <= 0:
+                self.entities.delete_id(effect.get_id())
+
+        # Debug informations.
         if self.debug:
             entities_lines: int = len(self.entities_monitor.splitlines())
             self.entities_monitor = str(self.entities)
@@ -173,7 +188,7 @@ class App:
             texts: list[str] = [
                 "Game over...",
                 "Ils ont pu s'echapper!",
-                "Vous serez executé...",
+                "Vous serez execute...",
             ]
 
             for line, text in enumerate(texts):
@@ -184,7 +199,7 @@ class App:
                     pyxel.COLOR_GRAY,
                 )
                 pyxel.text(
-                    25,
+                    26,
                     1 + line * 8,
                     text,
                     pyxel.COLOR_WHITE,
@@ -205,19 +220,32 @@ class App:
             for entity in self.entities.get_registered():
                 entity.draw()
 
+            # Colonne 1.
             texts: list[str] = [
-                f"lifes:{self.life}",
-                f"waves:{self.wave}",
+                f"{chr(random.randint(35, 127))}lifes:{self.life}",
+                f"{chr(random.randint(35, 127))}waves:{self.wave}",
             ]
             if self.state == GameState.PAUSE:
-                texts.append(f"pause:{self.pause_time}")
+                texts.append(f"{chr(random.randint(35, 127))}pause:{self.pause_time}")
             
             for line, text in enumerate(texts):
                 pyxel.text(
-                    6,
+                    4,
                     133 + line * 8,
                     text,
                     pyxel.COLOR_GREEN,
                 )
 
+            # Colonne 2.
+            entities: list[Entity] = self.entities.get_registered()
+            texts = [hex(id(entities[-i])) for i in range(1, min(4, len(entities)))]
+            for line, text in enumerate(texts):
+                pyxel.text(
+                    73,
+                    133 + line * 8,
+                    text,
+                    pyxel.COLOR_GREEN,
+                )
+
+            # Interfaces.
             self.mouse.draw()
