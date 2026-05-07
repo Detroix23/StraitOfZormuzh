@@ -1,6 +1,13 @@
+"""
+# Le détroit de Zormuzh.
+src/game/entity.py
+"""
+
+
 import enum
 import abc
-from vector import Vector2D
+
+from maths.vectors import Vector2D
 
 
 class EntityType(enum.Enum):

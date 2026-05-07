@@ -1,4 +1,11 @@
-__pycache__/*
-build/*
-dist/*
-main.spec
+# Venv
+.venv*
+
+# Python
+**.pyc
+*/__pycache__
+/dist
+*.egg-info
+
+# Doc
+!README.md

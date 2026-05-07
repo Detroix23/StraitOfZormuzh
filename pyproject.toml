@@ -1,0 +1,31 @@
+[project]
+name = "strait_of_zormuzh"
+version = "0.1.1"
+description = "Tower defense situé dans le fictif détroit de Zormuzh. Fait en Python et Pyxel."
+authors = [
+    { name="Detroix23", email="detroix23@gmail.com" },
+    { name="psh2964" }
+]
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Natural Language :: French",
+]
+dependencies = [
+    "pyxel"
+]
+readme = "README.md"
+license = "CC-BY-4.0"
+license-files = ["LICENSE.md"]
+
+[project.urls]
+Repository = "https://github.com/Detroix23/StraitOfZormuzh"
+
+[build-system]
+requires = ["setuptools >= 77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false

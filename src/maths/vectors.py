@@ -1,9 +1,9 @@
+"""
+# Le détroit de Zormuzh.
+src/game/vector.py
+"""
 import pyxel
-from typing import Final
 
-
-def eq(x: float, y: float, precision: float) -> bool:
-    return abs(x - y) <= precision
 
 class Vector2D:
     """

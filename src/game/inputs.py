@@ -1,12 +1,18 @@
+"""
+# Le détroit de Zormuzh.
+src/game/inputs.py
+"""
+
 from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from main import App
-
 import pyxel
-from constants import BUILD_TILES_GROUND
-from vector import Vector2D
-from towers import TowerDrone
+
+if TYPE_CHECKING:
+    from game.app import App
+from maths.vectors import Vector2D
+from game.constants import BUILD_TILES_GROUND
+from game.towers import TowerDrone
+
 
 class Mouse:
     """

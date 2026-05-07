@@ -1,15 +1,18 @@
+"""
+# Le détroit de Zormuzh.
+src/game/ships.py
+"""
+
 from typing import TYPE_CHECKING
+
 import pyxel
 
 if TYPE_CHECKING:
-    from main import App
-
-
-from entity import Entity, EntityType
-from vector import Vector2D
-from entity import IdAssigner
-from constants import PATH, START_POSITION, TRANSPARENCY
-from vector import eq
+    from game.app import App
+from maths.vectors import Vector2D
+from maths.floats import eq
+from game.entity import Entity, EntityType, IdAssigner
+from game.constants import PATH, START_POSITION, TRANSPARENCY
 
 
 class BaseShip(Entity):

@@ -1,21 +1,19 @@
 """
-# Le détroit d'Zormuzh.
-Tower defense.
-
-/main.py
+# Le détroit de Zormuzh.
+app.py
 """
-
+# Built-in imports
 import random
 import enum
+
+# External imports
 import pyxel
 
-from typing import Final
-from ships import CargoShip, WarShip, OilShip 
-from entity import Entity, EntityType, IdAssigner
-from vector import Vector2D
-from constants import PYXRES, WINDOW_HEIGHT, WINDOW_WIDTH
-from towers import Tower
-from inputs import Mouse
+# Internal imports
+from game.ships import CargoShip, WarShip, OilShip 
+from game.entity import Entity, EntityType, IdAssigner
+from game.constants import PYXRES_PATH, WINDOW_HEIGHT, WINDOW_WIDTH
+from game.inputs import Mouse
 
 class GameState(enum.Enum):
     PAUSE = 0
@@ -23,25 +21,11 @@ class GameState(enum.Enum):
     GAME_OVER = 2
 
 
-
-class Explosion(Entity):
-    """
-    Effet d'`Explosion`.
-    """
-    SPRITE_POSITION: Final[tuple[int, int]] = () # type: ignore
-
-    life: int
-    position: Vector2D
-
-
-
-
-
 class App:
     """
-    # `App` principale du jeu.
+    # `App` principale du jeu.
     """
-    WAVE_PAUSE: int = 1
+    WAVE_PAUSE: int = 300
     
     mouse: Mouse
     state: GameState
@@ -50,7 +34,6 @@ class App:
     wave_out: bool
     entities: list[Entity]
     life: int
-    selected_tower: Tower
     slots: set[tuple[int, int]]
     wave: int
 
@@ -74,11 +57,16 @@ class App:
         self.wave_out = False
         self.entities = []
         self.life = 5
-        self.selected_tower = Tower.DRONE
         self.slots = set()
         self.wave = 1
 
-        pyxel.load(PYXRES)
+        try:
+            pyxel.load(str(PYXRES_PATH))
+        
+        except BaseException as exception:
+            print(f"(X) game.app.App() Error while loading ressource file at `{PYXRES_PATH}`.")
+            print(f"Full: \n```\n{exception}\n```")
+            exit(1)
 
         pyxel.playm(msc=0, loop=True)
 
@@ -217,14 +205,3 @@ def tilemap_pixels() -> None:
     for y in range(16):
         for x in range(16):
             print(f"{x},{y}: {pyxel.tilemaps[0].pget(x, y)}")
-
-
-def main() -> None:
-    """
-    Point d'entrée principal du jeu.
-    """
-    print("# Détroit de Zormuzh.")
-    _app = App()
-    
-if __name__ == "__main__":
-    main()
