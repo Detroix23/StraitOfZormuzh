@@ -15,6 +15,7 @@ from game.constants import (
     PYXRES_PATH, WINDOW_TITLE, WINDOW_HEIGHT, WINDOW_WIDTH, 
     DISCLAIMER_MESSAGE_FR
 )
+from game.scene import SceneObject
 from game.ids import SupportId
 from game.states import GameplayState, GameState
 from game.entity import EntityType
@@ -23,7 +24,7 @@ from game.interfaces import InformationPad
 from game.inputs import Mouse
 
 
-class App:
+class App(SceneObject):
     """
     # `App` principale du jeu.
     """
@@ -47,7 +48,7 @@ class App:
             width=WINDOW_WIDTH,
             height=WINDOW_HEIGHT,
             title=WINDOW_TITLE,
-            fps=30,
+            fps=25,
             quit_key=pyxel.KEY_ESCAPE,
         )
         self.wave_pause = wave_pause
@@ -112,7 +113,6 @@ class App:
         """
         Mise à jour de l'application.
         """
-        self.mouse.update()
         
         if self.state.gameplay_state == GameplayState.GAME_OVER:
             self.state.entities.clear()
@@ -138,8 +138,7 @@ class App:
                 self.spawn()
 
         else:
-            print(f"(!) game.app.App.update() Unknown state ({self.state.gameplay_state}). \
-Going back to pause.")
+            print(f"(!) game.app.App.update() Unknown state ({self.state.gameplay_state}).")
             self.start_pause()
 
 
@@ -157,6 +156,10 @@ Going back to pause.")
             effect.update()
             if effect.get_life() <= 0:
                 self.state.effects.delete_id(effect.get_id())
+
+
+        self.information_pad.update()
+        self.mouse.update()
 
         # Debug informations.
         if self.debug:

@@ -1,10 +1,10 @@
 # Nuit du Code.
 > [!WARNING]  
-> Toute ressemblance à quelque évenement, personnes, organisations, serait purement fortuite.
+> Toute ressemblance à quelque événement, personnes, organisations, serait purement fortuite.
 
 ## Thème.
 
-**Equipe**:
+**Équipe**:
 
 Le _Samossad_.
 

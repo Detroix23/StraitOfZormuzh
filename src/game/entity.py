@@ -6,6 +6,7 @@ import enum
 import abc
 
 from maths.vectors import Vector2D
+from game.scene import SceneObject
 
 
 class EntityType(enum.Enum):
@@ -18,7 +19,7 @@ class EntityType(enum.Enum):
     SHOT = 2
 
 
-class Entity(abc.ABC):
+class Entity(SceneObject, abc.ABC):
     """
     # Classe de base `Entity`.
     
@@ -32,6 +33,11 @@ class Entity(abc.ABC):
     super().__init__()
     ```  
     """
+    def __str__(self) -> str:
+        return f"{self.__class__.__name__}: id={self.get_id()}, \
+pos={self.get_position().x:.1f};{self.get_position().y:.1f}, life={self.get_life()}"
+
+
     @abc.abstractmethod
     def get_id(self) -> int: ...
 
@@ -49,9 +55,3 @@ class Entity(abc.ABC):
 
     @abc.abstractmethod 
     def get_position(self) -> 'Vector2D': ...
-
-    @abc.abstractmethod
-    def update(self) -> None: ...
-
-    @abc.abstractmethod
-    def draw(self) -> None: ...

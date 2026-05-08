@@ -11,7 +11,7 @@ from game.constants import TRANSPARENCY
 
 class Explosion(Effect):
 	"""
-	# `Effect` ambiant géneral pour des `Explosion` moyennes. 
+	# `Effect` ambiant général pour des `Explosion` moyennes. 
 	""" 
 	SPRITE_IMAGE: int = 0
 	SPRITE_POSITION: tuple[int, int] = (0, 48)

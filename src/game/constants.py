@@ -10,9 +10,9 @@ from maths.vectors import Vector2D
 
 DISCLAIMER_MESSAGE_FR: Final[str] = """
 
-╔═══════════════════════════════════════════════════════════════════════════════════════════════╗
-║(!) Toute ressemblance à quelque évenement, personnes, organisations, serait purement fortuite.║
-╚═══════════════════════════════════════════════════════════════════════════════════════════════╝
+╔═╦════════════════════════════════════════════════════════════════════════════════════════════╗
+║!║ Toute ressemblance à quelque évènement, personnes, organisations, serait purement fortuite.║
+╚═╩════════════════════════════════════════════════════════════════════════════════════════════╝
 
 """
 

@@ -24,10 +24,12 @@ class BaseShip(Entity):
     BASE_LIFE: int
     """ Vie de départ. """
     SPRITE_POSITION: tuple[int, int]
+    REWARD: int
 
     id: int
     state: GameState
     life: int
+    has_escaped: bool
     position: Vector2D
     inertia: Vector2D
     rotation: float
@@ -43,11 +45,16 @@ class BaseShip(Entity):
         self.id = state.set_id(self)
         self.state = state
         self.life = self.BASE_LIFE
+        self.has_escaped = False
         self.position = START_POSITION
         self.inertia = Vector2D(0.0, 0.0)
         self.rotation = 0.0
         self.index_node = 0
         self.speed = speed
+
+    def __str__(self) -> str:
+        return f"{self.__class__.__name__}: id={self.id}, \
+pos={self.position.x:.1f};{self.position.y:.1f}, life={self.life}"
 
     def get_id(self) -> int:
         return self.id
@@ -67,13 +74,20 @@ class BaseShip(Entity):
     def get_position(self) -> Vector2D:
         return self.position
 
-    def death(self) -> None:
+    def earn_money(self) -> None:
         """
-        Actions réalisées à la mort du `Ship` (`life`=0).
+        Récompense le joueur si les conditions sont respectées.
+        """
+        if not self.has_escaped:
+            self.state.money += self.REWARD
 
-        *Implémentation optionnelle*.
+    def on_death(self) -> None:
         """
-        ...
+        Actions réalisées à la mort du `Ship` (`life`=0):
+        - gain;
+        - effets optionnels.
+        """
+        self.earn_money()
 
     def update(self) -> None:
         """
@@ -81,6 +95,7 @@ class BaseShip(Entity):
         """
         # Chemin.
         if self.index_node >= len(PATH) - 1:
+            self.has_escaped = True
             self.life = 0
             self.state.life -= 1
 
@@ -102,7 +117,7 @@ class BaseShip(Entity):
 
         # Vie.
         if self.life <= 0:
-            self.death()
+            self.on_death()
 
     def draw(self) -> None:
         """
@@ -143,6 +158,7 @@ class CargoShip(BaseShip):
     """
     BASE_LIFE: int = 100
     SPRITE_POSITION: tuple[int, int] = (32, 16)
+    REWARD = 50
 
     def __init__(self, state: GameState) -> None:
         super().__init__(state, 0.9)
@@ -154,17 +170,19 @@ class OilShip(BaseShip):
     """
     BASE_LIFE: int = 150
     SPRITE_POSITION: tuple[int, int] = (16,16)
+    REWARD = 60
 
     def __init__(self, state: GameState) -> None:
         super().__init__(state, 1.0)
 
-    def death(self) -> None:
+    def on_death(self) -> None:
         self.state.set_id(Explosion(
             self.position.clone(),
             speed=3,
             scale=2.1,
             rotation=16.0,
         ))
+        self.earn_money()
         return 
 
 
@@ -174,6 +192,7 @@ class WarShip(BaseShip):
     """
     BASE_LIFE: int = 250
     SPRITE_POSITION: tuple[int, int] = (48,16)
+    REWARD = 100
 
     def __init__(self, state: GameState) -> None:
         super().__init__(state, 1.2)

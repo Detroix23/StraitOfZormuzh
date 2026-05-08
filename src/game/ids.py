@@ -28,7 +28,7 @@ class IdAssigner(Generic[_T_ASSIGNER]):
 
     def __str__(self) -> str:
         """
-        Renvoie une liste formatté de tout les élements enregistrés.
+        Renvoie une liste formaté de tout les éléments enregistrés.
         """
         if len(self.ids) == 0:
             return f"IdAssigner[{self.name}]: ∅"

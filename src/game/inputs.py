@@ -62,7 +62,7 @@ class Mouse:
                                 position[1],
                             )
                         )
-
+    
     def draw(self) -> None:
         if self.state.is_game_over():
             pyxel.rect(

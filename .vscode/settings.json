@@ -5,5 +5,20 @@
 	"python.analysis.typeCheckingMode": "strict",
 	"editor.detectIndentation": false,
 	"workbench.tree.indent": 8,
-	"editor.insertSpaces": true
+    "editor.insertSpaces": true,
+    "python.analysis.autoImportCompletions": false,
+    "cSpell.language": "en, fr",
+    "cSpell.words": [
+        "bltm",
+        "btnp",
+        "colkey",
+        "pget",
+        "playm",
+        "pyxapp",
+        "pyxel",
+        "pyxres",
+        "rectb",
+        "Samossad",
+        "Zormuzh"
+    ]
 }

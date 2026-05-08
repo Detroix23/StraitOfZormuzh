@@ -2,7 +2,7 @@
 # Le détroit de Zormuzh.
 Tower defense.
 
-> (!) Toute ressemblance à quelque évenement, personnes, organisations, serait purement fortuite.
+> (!) Toute ressemblance à quelque évènement, personnes, organisations, serait purement fortuite.
 
 src/game/main.py
 """

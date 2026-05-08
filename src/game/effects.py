@@ -5,9 +5,10 @@ src/game/effects.py
 import abc
 
 from maths.vectors import Vector2D
+from game.scene import SceneObject
 
 
-class Effect(abc.ABC):
+class Effect(SceneObject, abc.ABC):
 	"""
 	# `Effet` temporaire animé ou statique.
 	"""
@@ -23,25 +24,25 @@ class Effect(abc.ABC):
 	@abc.abstractmethod
 	def get_position(self) -> Vector2D:
 		"""
-		Retreive the effect position on the game map.
+		Retrieve the effect position on the game map.
 		"""
 
 	@abc.abstractmethod
 	def get_animation_frame(self) -> int:
 		"""
-		Retreive the effect current animation frame.
+		Retrieve the effect current animation frame.
 		"""
 
 	@abc.abstractmethod
 	def get_animation_length(self) -> int:
 		"""
-		Retreive the effect animation frame duration.
+		Retrieve the effect animation frame duration.
 		"""
 
 	@abc.abstractmethod
 	def get_life(self) -> int:
 		"""
-		Retreive remaining game frames to live.
+		Retrieve remaining game frames to live.
 		"""
 
 	@abc.abstractmethod

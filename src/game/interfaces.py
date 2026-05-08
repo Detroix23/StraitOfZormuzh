@@ -6,31 +6,123 @@ import random
 
 import pyxel
 
-from game.entity import Entity
+from game.constants import TRANSPARENCY
+from game.scene import SceneObject
 from game.states import GameState, GameplayState
 
-class InformationPad:
+
+class Text:
+    """
+    # `Text` à effet.
+    """
+    string: str
+    color: int
+    speed: int
+    animation_frame: int
+    glitch_position: int
+    glitch_character: str
+
+    def __init__(
+        self, 
+        string: str, 
+        color: int,
+        speed: int
+    ) -> None:
+        self.string = string
+        self.color = color
+        self.speed = speed
+        self.animation_frame = 0
+        self.glitch_position = 0
+        self.glitch_character = ""
+    
+    def update_with(self, string: str) -> None:
+        """
+        Change `string` et execute `update`.
+        """
+        self.string = string
+        self.update()
+
+    def update(self) -> None:
+        self.animation_frame = (pyxel.frame_count // self.speed) % max(1, len(self.string))
+        if pyxel.frame_count % self.speed == 0 and len(self.string) > 0:
+            rand: int = random.randint(0, len(self.string) + self.animation_frame)
+            self.glitch_position = (rand 
+                if rand < len(self.string)
+                else -1
+            )
+            self.glitch_character = hack_character()
+        
+        return
+
+    def draw_with(self, x: float, y: float) -> None:
+        string: str = self.string
+        if len(self.string) > 0 and self.glitch_position != -1:
+            string = f"{self.string[:self.glitch_position]}\
+{self.glitch_character}{self.string[self.glitch_position + 1:]}"
+        
+        pyxel.text(
+            x,
+            y,
+            string,
+            self.color,
+        )
+
+        return
+
+class InformationPad(SceneObject):
     """
     # Rectangle de text `InformationPad`.
     Situé en bas de l'écran.
     """
+    SPRITE_SWEEP_POSITION: tuple[int, int] = (48, 96)
+    SPRITE_SWEEP_SIZE: tuple[int, int] = (8, 8)
+    SPRITE_SWEEP_IMAGE: int = 0
+
     state: GameState
+    texts_game_over: list[str]
+    texts_columns: list[list[Text]]
+    swoop_x: float
 
     def __init__(self, state: GameState) -> None:
         self.state = state
+        self.texts_game_over = [
+            "Game over...",
+            "Ils ont pu s'échapper!",
+            "Vous serez execute...",
+        ]
+        self.texts_columns = [
+            [
+                Text("lives:0", pyxel.COLOR_GREEN, 1),
+                Text("waves:0", pyxel.COLOR_GREEN, 1),
+                Text("pause:0", pyxel.COLOR_GREEN, 1),
+            ], [
+                Text("dinars:0", pyxel.COLOR_GREEN, 1),
+            ]]
+        
+
+    def update(self) -> None:
+        """
+        Mets-à-jour le texte et les animations.
+        """
+        if not self.state.is_game_over():
+            self.texts_columns[0][0].update_with(f"lives:{self.state.life}")
+            self.texts_columns[0][1].update_with(f"waves:{self.state.wave}")
+            self.texts_columns[1][0].update_with(f"dinars:{self.state.money}")
+
+
+            if self.state.gameplay_state == GameplayState.PAUSE:
+                self.texts_columns[0][2].update_with(f"pause:{self.state.pause_time}")
+            else:
+                self.texts_columns[0][2].update_with("")
+
+            self.swoop_x = (pyxel.frame_count * 2) % pyxel.width
 
     def draw(self) -> None:
         """
         Affiche le text et le *tac-pad*, en fonction de l'état de jeu.
         """
         if self.state.gameplay_state == GameplayState.GAME_OVER:
-            texts: list[str] = [
-                "Game over...",
-                "Ils ont pu s'echapper!",
-                "Vous serez execute...",
-            ]
-
-            for line, text in enumerate(texts):
+            for line, text in enumerate(self.texts_game_over):
                 pyxel.text(
                     25,
                     1 + line * 8,
@@ -44,32 +136,29 @@ class InformationPad:
                     pyxel.COLOR_WHITE,
                 )
         else:
-            # Colonne 1.
-            texts: list[str] = [
-                f"{chr(random.randint(35, 127))}lifes:{self.state.life}",
-                f"{chr(random.randint(35, 127))}waves:{self.state.wave}",
-            ]
-            if self.state.gameplay_state == GameplayState.PAUSE:
-                texts.append(f"{chr(random.randint(35, 127))}pause:{self.state.pause_time}")
-            
-            for line, text in enumerate(texts):
-                pyxel.text(
-                    4,
-                    133 + line * 8,
-                    text,
-                    pyxel.COLOR_GREEN,
+            for y in range(4):
+                pyxel.blt(
+                    self.swoop_x,
+                    128 + self.SPRITE_SWEEP_SIZE[1] * y + (pyxel.frame_count // 4) % 2,
+                    self.SPRITE_SWEEP_IMAGE,
+                    self.SPRITE_SWEEP_POSITION[0],
+                    self.SPRITE_SWEEP_POSITION[1],
+                    self.SPRITE_SWEEP_SIZE[0],
+                    self.SPRITE_SWEEP_SIZE[1],
+                    colkey=TRANSPARENCY
                 )
 
-            # Colonne 2.
-            entities: list[Entity] = self.state.entities.get_registered()
-            texts = [
-                f"{hex(id(entities[len(entities) - i - 1]))[:-1]}{chr(random.randint(35, 127))}" 
-                for i in range(min(3, len(entities)))
-            ]
-            for line, text in enumerate(texts):
-                pyxel.text(
-                    73,
-                    133 + line * 8,
-                    text,
-                    pyxel.COLOR_GREEN,
-                )
+            for column, texts in enumerate(self.texts_columns):
+                for line, text in enumerate(texts):
+                    text.draw_with(
+                        4 + column * 40,
+                        133 + line * 8,
+                    )
+        
+            
+
+def hack_character() -> str:
+    """
+    Renvoie un caractère aléatoire dans un plage fixée.
+    """
+    return chr(random.randint(35, 127))    

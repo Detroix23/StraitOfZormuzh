@@ -54,6 +54,6 @@ class Vector2D:
 
     def length2(self) -> float:
         """
-        Longeur au carré (sans racine carrée).
+        Longueur au carré (sans racine carrée).
         """
         return self.x * self.x + self.y * self.y
