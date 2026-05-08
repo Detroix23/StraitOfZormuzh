@@ -67,6 +67,9 @@ class Explosion(Effect):
 	SPRITE_POSITION: tuple[int, int] = (0, 48)
 	SPRITE_SIZE: tuple[int, int] = (16, 16)
 	ANIMATION_LENGTH: int = 6
+	SOUND_CHANNEL: int = 3
+	SOUND_BIG_ID: int = 10
+	SOUND_LIGHT_ID: int = 11
 
 	id: int
 	position: Vector2D
@@ -84,6 +87,11 @@ class Explosion(Effect):
 		rotation: float = 0.0,
 		life: int | None = None,
 	) -> None:
+		"""
+		Crée l'`Effect` `Explosion`. 
+	
+		**Doit être enregistrée dans le registre d'IDs d'effets.**
+		"""
 		self.position = position
 		self.animation_frame = 0
 		self.speed = speed
@@ -112,6 +120,10 @@ class Explosion(Effect):
 	def update(self) -> None:
 		self.life = max(0, self.life - 1)
 		self.animation_frame = (self.animation_frame + 1) % (self.ANIMATION_LENGTH * self.speed)
+		pyxel.play(self.SOUND_CHANNEL, (self.SOUND_LIGHT_ID
+			if self.scale < 2.0
+			else self.SOUND_BIG_ID
+		))
 		return
 
 	def draw(self) -> None:

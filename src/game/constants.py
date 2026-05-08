@@ -17,6 +17,8 @@ WINDOW_HEIGHT: Final[int] = 160
 WINDOW_WIDTH: Final[int] = 128
 TRANSPARENCY: Final[int] = 8
 
+DEFAULT_WAVE_PAUSE: int = 230
+
 START_POSITION: Final[Vector2D] = Vector2D(0.0, 20.0)
 PATH: Final[list[Vector2D]] = [
     Vector2D(0.0, 20.0),

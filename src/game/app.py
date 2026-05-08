@@ -29,7 +29,6 @@ class App:
     """
     # `App` principale du jeu.
     """
-    WAVE_PAUSE: int = 250
     
     mouse: Mouse
     state: GameState
@@ -38,6 +37,7 @@ class App:
 
     life: int
     slots: set[tuple[int, int]]
+    wave_pause: int
     wave: int
     pause_time: int
     wave_spawns: int
@@ -46,7 +46,10 @@ class App:
     debug: bool
     entities_monitor: str
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        wave_pause: int,
+    ) -> None:
         """
         Crée et lance `App`.
         """
@@ -64,8 +67,9 @@ class App:
 
         self.life = 5
         self.slots = set()
+        self.wave_pause = wave_pause
         self.wave = 1
-        self.pause_time = self.WAVE_PAUSE
+        self.pause_time = self.wave_pause
         self.wave_spawns = 0
         self.wave_out = False
 
@@ -114,7 +118,7 @@ class App:
     def start_pause(self) -> None:
         self.wave += 1
         self.wave_out = False
-        self.pause_time = self.WAVE_PAUSE
+        self.pause_time = self.wave_pause
         self.state = GameState.PAUSE
 
     def update(self) -> None:

@@ -7,13 +7,24 @@ Tower defense.
 src/game/main.py
 """
 
-from game import app
+import sys
+
+from game import constants, app
 
 def main() -> None:
     """
     Point d'entrée principal du jeu.
     """
+    arguments: list[str] = sys.argv
+    
+    wave_pause: int = constants.DEFAULT_WAVE_PAUSE
+
+    if "--no-pause" in arguments:
+        wave_pause = 1
+
     print("# Détroit de Zormuzh.")
-    _app = app.App()
+    _app = app.App(
+        wave_pause,
+    )
 
 main()
