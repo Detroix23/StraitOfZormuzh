@@ -2,20 +2,24 @@
 # Le détroit de Zormuzh.
 app.py
 """
-# Built-in imports
+# Built-in imports.
 import sys
 import random
 from typing import Final
 
-# External imports
+# External imports.
 import pyxel
 
-# Internal imports
-from game.constants import PYXRES_PATH, WINDOW_TITLE, WINDOW_HEIGHT, WINDOW_WIDTH, DISCLAIMER_MESSAGE
+# Internal imports.
+from game.constants import (
+    PYXRES_PATH, WINDOW_TITLE, WINDOW_HEIGHT, WINDOW_WIDTH, 
+    DISCLAIMER_MESSAGE_FR
+)
 from game.ids import SupportId
 from game.states import GameplayState, GameState
-from game.entity import Entity, EntityType
+from game.entity import EntityType
 from game.ships import CargoShip, WarShip, OilShip
+from game.interfaces import InformationPad
 from game.inputs import Mouse
 
 
@@ -25,6 +29,7 @@ class App:
     """
     wave_pause: Final[int]
     state: GameState
+    information_pad: InformationPad
     mouse: Mouse
 
     debug: bool
@@ -47,7 +52,10 @@ class App:
         )
         self.wave_pause = wave_pause
         self.state = GameState()
+
+        self.information_pad = InformationPad(self.state)
         self.mouse = Mouse(self.state)
+
         self.debug = True
         self.entities_monitor = ""
 
@@ -65,7 +73,7 @@ class App:
         self.start_pause()
         print("(?) game.app.App() Pyxel running...")
 
-        print(DISCLAIMER_MESSAGE)
+        print(DISCLAIMER_MESSAGE_FR)
         pyxel.run(self.update, self.draw)
 
     def set_id(self, new: SupportId) -> int:
@@ -168,27 +176,7 @@ Going back to pause.")
 
         if self.state.gameplay_state == GameplayState.GAME_OVER:
             pyxel.cls(pyxel.COLOR_BLACK)
-
-            texts: list[str] = [
-                "Game over...",
-                "Ils ont pu s'echapper!",
-                "Vous serez execute...",
-            ]
-
-            for line, text in enumerate(texts):
-                pyxel.text(
-                    25,
-                    1 + line * 8,
-                    text,
-                    pyxel.COLOR_GRAY,
-                )
-                pyxel.text(
-                    26,
-                    1 + line * 8,
-                    text,
-                    pyxel.COLOR_WHITE,
-                )
-                
+        
         else:
             # Tilemap.
             pyxel.bltm(
@@ -208,35 +196,6 @@ Going back to pause.")
             for effect in self.state.effects.get_registered():
                 effect.draw()
 
-            # Colonne 1.
-            texts: list[str] = [
-                f"{chr(random.randint(35, 127))}lifes:{self.state.life}",
-                f"{chr(random.randint(35, 127))}waves:{self.state.wave}",
-            ]
-            if self.state.gameplay_state == GameplayState.PAUSE:
-                texts.append(f"{chr(random.randint(35, 127))}pause:{self.state.pause_time}")
-            
-            for line, text in enumerate(texts):
-                pyxel.text(
-                    4,
-                    133 + line * 8,
-                    text,
-                    pyxel.COLOR_GREEN,
-                )
-
-            # Colonne 2.
-            entities: list[Entity] = self.state.entities.get_registered()
-            texts = [
-                f"{hex(id(entities[len(entities) - i - 1]))[:-1]}{chr(random.randint(35, 127))}" 
-                for i in range(min(3, len(entities)))
-            ]
-            for line, text in enumerate(texts):
-                pyxel.text(
-                    73,
-                    133 + line * 8,
-                    text,
-                    pyxel.COLOR_GREEN,
-                )
-
-            # Interfaces.
-            self.mouse.draw()
+        # Interfaces.
+        self.mouse.draw()
+        self.information_pad.draw()

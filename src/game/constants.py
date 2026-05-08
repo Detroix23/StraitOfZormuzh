@@ -8,7 +8,7 @@ from typing import Final
 from maths.vectors import Vector2D
 
 
-DISCLAIMER_MESSAGE: Final[str] = """
+DISCLAIMER_MESSAGE_FR: Final[str] = """
 
 ╔═══════════════════════════════════════════════════════════════════════════════════════════════╗
 ║(!) Toute ressemblance à quelque évenement, personnes, organisations, serait purement fortuite.║
@@ -16,7 +16,7 @@ DISCLAIMER_MESSAGE: Final[str] = """
 
 """
 
-PYXRES_PATH: Final[pathlib.Path] = pathlib.Path("../../ressources/theme.pyxres")
+PYXRES_PATH: Final[pathlib.Path] = pathlib.Path("../../resources/theme.pyxres")
 
 WINDOW_TITLE: Final[str] = "Détroit de Zormuzh © par le Samossad."
 WINDOW_HEIGHT: Final[int] = 160
@@ -24,10 +24,11 @@ WINDOW_WIDTH: Final[int] = 128
 TRANSPARENCY: Final[int] = 8
 
 DEFAULT_WAVE_PAUSE: int = 230
+STARTING_MONEY: int = 300
 
-START_POSITION: Final[Vector2D] = Vector2D(0.0, 20.0)
+START_POSITION: Final[Vector2D] = Vector2D(-16.0, 20.0)
 PATH: Final[list[Vector2D]] = [
-    Vector2D(0.0, 20.0),
+    Vector2D(-16.0, 20.0),
     Vector2D(115.0, 20.0),
     Vector2D(115.0, 35.0),
     Vector2D(92.0, 35.0),
