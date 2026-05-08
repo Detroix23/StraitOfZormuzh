@@ -16,15 +16,21 @@ class Mouse:
     """
     MOUSE_COLOR: int = pyxel.COLOR_GREEN
     RADAR_SPIN_SPEED: float = 3.0
+    SOUND_PLACE_CHANNEL: int = 2
+    SOUND_PLACE_ID: int = 12
+    SOUND_RADAR_SPIN_CHANNEL: int = 2
+    SOUND_RADAR_SPIN_ID: int = 13
 
     state: GameState
     click_time: int
-    radar_spin_frame: int
+    radar_spin: float
+    radar_spin_speed: float
 
     def __init__(self, state: GameState) -> None:
         self.state = state
         self.click_time = 0
-        self.radar_spin_frame = 0
+        self.radar_spin = 0.0
+        self.radar_spin_speed = 10.0
 
     def update(self) -> None:
         if self.state.is_game_over():
@@ -32,15 +38,29 @@ class Mouse:
                 pyxel.quit()
 
         else:
-            if pyxel.btn(pyxel.MOUSE_BUTTON_LEFT):
+            # Effects.
+            if pyxel.btnp(pyxel.MOUSE_BUTTON_LEFT):
                 self.click_time = 10
+                pyxel.play(
+                    self.SOUND_PLACE_CHANNEL, 
+                    self.SOUND_PLACE_ID, 
+                    sec=0.1,
+                    resume=True,
+                )
 
             if self.click_time > 0:
                 self.click_time -= 1
 
-            if pyxel.btn(pyxel.MOUSE_BUTTON_RIGHT):
-                self.radar_spin_frame += 1
-
+            if pyxel.btnp(pyxel.MOUSE_BUTTON_RIGHT):
+                self.radar_spin = (self.radar_spin + self.radar_spin_speed) % 90.0
+                pyxel.play(
+                    self.SOUND_RADAR_SPIN_CHANNEL, 
+                    self.SOUND_RADAR_SPIN_ID, 
+                    resume=True,
+                )
+            elif self.radar_spin % 90.0 != 0.0:
+                self.radar_spin: float = min(90.0, self.radar_spin + self.radar_spin_speed)
+            
             # Construction.
             if pyxel.btnp(pyxel.MOUSE_BUTTON_LEFT):
                 position: tuple[int, int] = (
@@ -52,16 +72,25 @@ class Mouse:
                     position[1] // 8
                 ) 
 
-                if tile in BUILD_TILES_GROUND:
-                    if position not in self.state.slots:     
-                        self.state.slots.add(position)
-                        TowerDrone(
-                            self.state,
-                            Vector2D(
-                                position[0],
-                                position[1],
-                            )
+                if (
+                    tile in BUILD_TILES_GROUND
+                    and position not in self.state.slots
+                    and self.state.money >= 300
+                ):  
+                    self.state.money -= 300
+                    self.state.slots.add(position)
+                    TowerDrone(
+                        self.state,
+                        Vector2D(
+                            position[0],
+                            position[1],
                         )
+                    )
+                    pyxel.play(
+                        self.SOUND_PLACE_CHANNEL, 
+                        self.SOUND_PLACE_ID, 
+                        resume=True,
+                    )   
     
     def draw(self) -> None:
         if self.state.is_game_over():
@@ -73,20 +102,16 @@ class Mouse:
                 pyxel.COLOR_GRAY,
             )
         else:
-            pyxel.line(
-                pyxel.mouse_x,
-                0.0,
-                pyxel.mouse_x,
-                pyxel.height,
-                self.MOUSE_COLOR,
-            )
-            pyxel.line(
-                0.0,
-                pyxel.mouse_y,
-                pyxel.width,
-                pyxel.mouse_y,
-                self.MOUSE_COLOR,
-            )
+            length: int = pyxel.width + pyxel.height
+            for rotation in (0.0, 90.0):
+                pyxel.line(
+                    pyxel.mouse_x - length * pyxel.cos(self.radar_spin + rotation),
+                    pyxel.mouse_y - length * pyxel.sin(self.radar_spin + rotation),
+                    pyxel.mouse_x + length * pyxel.cos(self.radar_spin + rotation),
+                    pyxel.mouse_y + length * pyxel.sin(self.radar_spin + rotation),
+                    self.MOUSE_COLOR
+                )
+
             if self.click_time > 0:
                 pyxel.rectb(
                     pyxel.mouse_x - self.click_time,
@@ -95,6 +120,7 @@ class Mouse:
                     2 * self.click_time,
                     self.MOUSE_COLOR,
                 )
+            
 
 def mouse_clicked() -> bool:
     """

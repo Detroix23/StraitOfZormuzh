@@ -154,7 +154,7 @@ pos={self.position.x:.1f};{self.position.y:.1f}, life={self.life}"
 
 class CargoShip(BaseShip):
     """
-    Ennemi 1. Porte-container.
+    # Ennemi 1. Porte-container.
     """
     BASE_LIFE: int = 100
     SPRITE_POSITION: tuple[int, int] = (32, 16)
@@ -166,7 +166,7 @@ class CargoShip(BaseShip):
 
 class OilShip(BaseShip):
     """
-    Ennemi 2. Pétrolier.
+    # Ennemi 2. Pétrolier.
     """
     BASE_LIFE: int = 150
     SPRITE_POSITION: tuple[int, int] = (16,16)
@@ -188,7 +188,7 @@ class OilShip(BaseShip):
 
 class WarShip(BaseShip):
     """
-    Ennemi 3. Bateau de Guerre.
+    # Ennemi 3. Bateau de Guerre.
     """
     BASE_LIFE: int = 250
     SPRITE_POSITION: tuple[int, int] = (48,16)
@@ -196,3 +196,4 @@ class WarShip(BaseShip):
 
     def __init__(self, state: GameState) -> None:
         super().__init__(state, 1.2)
+    
