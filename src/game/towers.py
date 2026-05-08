@@ -2,35 +2,34 @@
 # Le détroit de Zormuzh.
 src/game/towers.py
 """
-from typing import TYPE_CHECKING
+from typing import Final
 
 import pyxel
 
-if TYPE_CHECKING:
-    from game.app import App
 from maths.vectors import Vector2D
 from maths.floats import eq
 from game.constants import TRANSPARENCY
 from game.entity import Entity, EntityType
-from game.effects import Explosion
+from game.states import GameState
+from game.explosions import Explosion
 
 class BaseTower(Entity):
     """
     # Classe de base, generique `BaseTower`.
     """
-    TYPE: EntityType = EntityType.TOWER
+    TYPE: Final[EntityType] = EntityType.TOWER
     RELOAD: int 
     TEXTURE_ID: tuple[int, int]
 
     id: int
-    parent_app: 'App'
+    state: GameState
     range: float
     position: Vector2D
     reload_time: int
 
     @staticmethod
     def spawn_projectile(
-        parent_app: 'App', 
+        state: GameState, 
         position: Vector2D, 
         target: Entity
     ) -> Entity:
@@ -41,7 +40,7 @@ class BaseTower(Entity):
 
     def __init__(
         self, 
-        parent_app: 'App',
+        state: GameState,
         position: Vector2D
     ) -> None:
         """
@@ -49,8 +48,8 @@ class BaseTower(Entity):
 
         **Automatiquement assigné un ID et enregistré dans le registre d'entité.**
         """
-        self.id = parent_app.set_id(self)
-        self.parent_app = parent_app
+        self.id = state.set_id(self)
+        self.state = state
         self.position = position
         self.range = 60.0
         self.reload_time = 0
@@ -76,7 +75,7 @@ class BaseTower(Entity):
     def shoot(self, target: Entity) -> None:        
         if self.reload_time == 0:
             (self.spawn_projectile)(
-                self.parent_app,
+                self.state,
                 self.position.clone(),
                 target,
             )
@@ -87,7 +86,7 @@ class BaseTower(Entity):
         self.reload_time = max(0, self.reload_time - 1)
 
         # Determiner cible.
-        for target in self.parent_app.entities.get_registered():
+        for target in self.state.list_entities():
             if target.get_type() == EntityType.ENEMY:
                 distance: float = (
                     target.get_position() 
@@ -117,7 +116,7 @@ class ShotDrone(Entity):
     TYPE: EntityType = EntityType.SHOT
     DAMAGE: int = 15
     
-    parent_app: 'App'
+    state: GameState
     id: int
     life: int
     speed: float
@@ -127,7 +126,7 @@ class ShotDrone(Entity):
 
     def __init__(
         self, 
-        parent_app: 'App',
+        state: GameState,
         position: Vector2D,
         target: Entity
     ) -> None:
@@ -136,8 +135,8 @@ class ShotDrone(Entity):
         
         **Automatiquement assigné un ID et enregistré dans le registre d'entité.**
         """
-        self.parent_app = parent_app
-        self.id = parent_app.set_id(self)
+        self.state = state
+        self.id = state.set_id(self)
         self.life = 1
         self.speed = 3.0
         self.position = position
@@ -170,7 +169,7 @@ class ShotDrone(Entity):
         ):
             self.life = 0
             self.target.increment_life(-self.DAMAGE)
-            self.parent_app.set_id(Explosion(
+            self.state.set_id(Explosion(
                 self.position.clone(),
                 speed=2,
             ))
@@ -213,15 +212,15 @@ class TowerDrone(BaseTower):
 
     @staticmethod
     def spawn_projectile(
-        parent_app: 'App', 
+        state: GameState, 
         position: Vector2D, 
         target: Entity
     ) -> ShotDrone:
-        return ShotDrone(parent_app, position, target)
+        return ShotDrone(state, position, target)
 
     def __init__(
         self, 
-        parent_app: 'App', 
+        state: GameState, 
         position: Vector2D
     ) -> None:
-        super().__init__(parent_app, position)
+        super().__init__(state, position)

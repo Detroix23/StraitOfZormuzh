@@ -2,15 +2,11 @@
 # Le détroit de Zormuzh.
 src/game/inputs.py
 """
-
-from typing import TYPE_CHECKING
-
 import pyxel
 
-if TYPE_CHECKING:
-    from game.app import App
 from maths.vectors import Vector2D
 from game.constants import BUILD_TILES_GROUND
+from game.states import GameState
 from game.towers import TowerDrone
 
 
@@ -21,12 +17,12 @@ class Mouse:
     MOUSE_COLOR: int = pyxel.COLOR_GREEN
     RADAR_SPIN_SPEED: float = 3.0
 
-    parent_app: 'App'
+    state: GameState
     click_time: int
     radar_spin_frame: int
 
-    def __init__(self, parent_app: 'App') -> None:
-        self.parent_app = parent_app
+    def __init__(self, state: GameState) -> None:
+        self.state = state
         self.click_time = 0
         self.radar_spin_frame = 0
 
@@ -53,10 +49,10 @@ class Mouse:
             ) 
 
             if tile in BUILD_TILES_GROUND:
-                if position not in self.parent_app.slots:     
-                    self.parent_app.slots.add(position)
+                if position not in self.state.slots:     
+                    self.state.slots.add(position)
                     TowerDrone(
-                        self.parent_app,
+                        self.state,
                         Vector2D(
                             position[0],
                             position[1],

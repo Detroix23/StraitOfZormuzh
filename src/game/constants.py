@@ -8,11 +8,17 @@ from typing import Final
 from maths.vectors import Vector2D
 
 
-DISCLAIMER_MESSAGE: Final[str] = "(!) Toute ressemblance à quelque évenement, personnes, \
-organisations, serait purement fortuite."
+DISCLAIMER_MESSAGE: Final[str] = """
+
+╔═══════════════════════════════════════════════════════════════════════════════════════════════╗
+║(!) Toute ressemblance à quelque évenement, personnes, organisations, serait purement fortuite.║
+╚═══════════════════════════════════════════════════════════════════════════════════════════════╝
+
+"""
 
 PYXRES_PATH: Final[pathlib.Path] = pathlib.Path("../../ressources/theme.pyxres")
 
+WINDOW_TITLE: Final[str] = "Détroit de Zormuzh © par le Samossad."
 WINDOW_HEIGHT: Final[int] = 160
 WINDOW_WIDTH: Final[int] = 128
 TRANSPARENCY: Final[int] = 8

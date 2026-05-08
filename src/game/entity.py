@@ -9,12 +9,29 @@ from maths.vectors import Vector2D
 
 
 class EntityType(enum.Enum):
+    """
+    # Distingue les `EntityType`.
+    Permet de distinguer les fils de `Entity`.
+    """
     TOWER = 0
     ENEMY = 1
     SHOT = 2
 
 
 class Entity(abc.ABC):
+    """
+    # Classe de base `Entity`.
+    
+    Doit être le père de toute entité: tour, ennemi, tir:
+    ```python
+    class TowerDrone(Entity): ...
+    ```
+
+    Ne doit pas être initialisée:
+    ```python
+    super().__init__()
+    ```  
+    """
     @abc.abstractmethod
     def get_id(self) -> int: ...
 

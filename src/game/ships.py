@@ -2,25 +2,23 @@
 # Le détroit de Zormuzh.
 src/game/ships.py
 """
-
-from typing import TYPE_CHECKING
+from typing import Final
 
 import pyxel
 
-if TYPE_CHECKING:
-    from game.app import App
 from maths.vectors import Vector2D
 from maths.floats import eq
 from game.constants import PATH, START_POSITION, TRANSPARENCY
 from game.entity import Entity, EntityType
-from game.effects import Explosion
+from game.states import GameState
+from game.explosions import Explosion
 
 
 class BaseShip(Entity):
     """
     # Generic class for all ships.
     """
-    TYPE: EntityType = EntityType.ENEMY
+    TYPE: Final[EntityType] = EntityType.ENEMY
     """ Distingue les fils d'`Entity`. """
 
     BASE_LIFE: int
@@ -28,7 +26,7 @@ class BaseShip(Entity):
     SPRITE_POSITION: tuple[int, int]
 
     id: int
-    parent_app: 'App' 
+    state: GameState
     life: int
     position: Vector2D
     inertia: Vector2D
@@ -36,14 +34,14 @@ class BaseShip(Entity):
     speed: float
     index_node: int
 
-    def __init__(self, parent_app: 'App', speed: float) -> None:
+    def __init__(self, state: GameState, speed: float) -> None:
         """
         Instancie la classe-père des bateaux `BaseShip`.
 
         Contient des implémentations de base, et **doit être instanciée**. 
         """
-        self.id = parent_app.set_id(self)
-        self.parent_app = parent_app
+        self.id = state.set_id(self)
+        self.state = state
         self.life = self.BASE_LIFE
         self.position = START_POSITION
         self.inertia = Vector2D(0.0, 0.0)
@@ -72,6 +70,8 @@ class BaseShip(Entity):
     def death(self) -> None:
         """
         Actions réalisées à la mort du `Ship` (`life`=0).
+
+        *Implémentation optionnelle*.
         """
         ...
 
@@ -82,7 +82,7 @@ class BaseShip(Entity):
         # Chemin.
         if self.index_node >= len(PATH) - 1:
             self.life = 0
-            self.parent_app.life -= 1
+            self.state.life -= 1
 
         else:
             self.inertia = PATH[self.index_node + 1] - self.position
@@ -144,8 +144,8 @@ class CargoShip(BaseShip):
     BASE_LIFE: int = 100
     SPRITE_POSITION: tuple[int, int] = (32, 16)
 
-    def __init__(self, parent_app: 'App') -> None:
-        super().__init__(parent_app, 0.9)
+    def __init__(self, state: GameState) -> None:
+        super().__init__(state, 0.9)
 
 
 class OilShip(BaseShip):
@@ -155,11 +155,11 @@ class OilShip(BaseShip):
     BASE_LIFE: int = 150
     SPRITE_POSITION: tuple[int, int] = (16,16)
 
-    def __init__(self, parent_app: 'App') -> None:
-        super().__init__(parent_app, 1.0)
+    def __init__(self, state: GameState) -> None:
+        super().__init__(state, 1.0)
 
     def death(self) -> None:
-        self.parent_app.set_id(Explosion(
+        self.state.set_id(Explosion(
             self.position.clone(),
             speed=3,
             scale=2.1,
@@ -175,5 +175,5 @@ class WarShip(BaseShip):
     BASE_LIFE: int = 250
     SPRITE_POSITION: tuple[int, int] = (48,16)
 
-    def __init__(self, parent_app: 'App') -> None:
-        super().__init__(parent_app, 1.2)
+    def __init__(self, state: GameState) -> None:
+        super().__init__(state, 1.2)
