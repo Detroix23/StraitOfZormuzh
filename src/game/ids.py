@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, TypeVar, Generic
 
 if TYPE_CHECKING:
     from game.entity import Entity
-from game.debug import dp
+from game.debug import debugger
 
 _T_ASSIGNER = TypeVar("_T_ASSIGNER", bound='Entity')
 
@@ -56,8 +56,8 @@ class IdAssigner(Generic[_T_ASSIGNER]):
 
         Sauvegarde le `receiver` dans le registre d'`ids`.
         """
-        dp(f"ids.IdAssigner.get_id_for(receiver={receiver.__class__.__name__}) Getting...")
-        dp(f"Before: {self}", 0)
+        debugger.print(f"ids.IdAssigner.get_id_for(receiver={receiver.__class__.__name__}) Getting...")
+        debugger.print(f"Before: {self}", 0)
 
         try:
             already_assigned: int = receiver.get_id()
@@ -73,7 +73,7 @@ class IdAssigner(Generic[_T_ASSIGNER]):
         assert current not in self.ids.keys()
         self.ids[current] = receiver
         receiver.set_id(current)
-        dp(f"After: {self}", 0)
+        debugger.print(f"After: {self}", 0)
 
         return current
 
@@ -84,15 +84,15 @@ class IdAssigner(Generic[_T_ASSIGNER]):
         Renvoie l'élément supprimé de type `_T_ASSIGNER`, ou `None` s'il n'existe pas.
         """
         deleted: _T_ASSIGNER | None = None
-        dp(f"ids.IdAssigner.delete_id(id={id}) Trying to delete...")
-        dp(f"Before: {self}", 0)
+        debugger.print(f"ids.IdAssigner.delete_id(id={id}) Trying to delete...")
+        debugger.print(f"Before: {self}", 0)
 
         try:
             deleted = self.ids.pop(id)
-            dp("Success.", 0)
+            debugger.print("Success.", 0)
         
         except KeyError: 
-            dp(f"ids.IdAssigner.delete_id(id={id}) Id not existant.", 2)  
+            debugger.print(f"ids.IdAssigner.delete_id(id={id}) Id not existant.", 2)  
 
-        dp(f"After: {self}", 0)
+        debugger.print(f"After: {self}", 0)
         return deleted

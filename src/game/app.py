@@ -12,9 +12,10 @@ import pyxel
 
 # Internal imports.
 from game.constants import (
-    DEBUG, PYXRES_PATH, DISCLAIMER_MESSAGE_FR,
+    PYXRES_PATH, DISCLAIMER_MESSAGE_FR,
     WINDOW_TITLE, WINDOW_HEIGHT, WINDOW_WIDTH, WINDOW_FPS
 )
+from game.debug import debugger
 from game.scene import SceneObject
 from game.states import GameplayState, GameState
 from game.entity import EntityType, Entity
@@ -159,15 +160,13 @@ class App(SceneObject):
         for entity in self.state.entities.get_registered():
             entity.update()
             if entity.get_life() <= 0:
-                if DEBUG:
-                    print(f"(?) game.app.App.update() Killed entity: {entity}")
+                debugger.print(f"game.app.App.update() Killed entity: {entity}")
                 self.state.entities.delete_id(entity.get_id())
         
         for effect in self.state.effects.get_registered():
             effect.update()
             if effect.get_life() <= 0:
-                if DEBUG:
-                    print(f"(?) game.app.App.update() Killed effect: {effect}")
+                debugger.print(f"game.app.App.update() Killed effect: {effect}")
                 self.state.effects.delete_id(effect.get_id())
 
 

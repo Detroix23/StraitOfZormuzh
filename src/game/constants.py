@@ -13,7 +13,6 @@ ARGUMENTS: Final[list[str]] = [
     "--no-music",
     "--debug",
 ]
-DEBUG: Final[bool] = False
 
 DISCLAIMER_MESSAGE_FR: Final[str] = """
 

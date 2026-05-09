@@ -9,7 +9,7 @@ src/game/main.py
 
 import sys
 
-from game import constants, app
+from game import constants, app, debug
 
 def main() -> None:
     """
@@ -21,6 +21,7 @@ def main() -> None:
     
     wave_pause: int = constants.DEFAULT_WAVE_PAUSE
     enable_music: bool = True
+    debug_level: int = -1
 
     if "--no-pause" in arguments:
         print("(?) game.main() Argument: `--no-pause` enabled.")
@@ -30,7 +31,9 @@ def main() -> None:
         enable_music = False
     if "--debug" in arguments:
         print("(?) game.main() Argument: `--debug` enabled.")
-        constants.DEBUG = True
+        debug_level = 2
+    
+    debug.Debugger(debug_level)
 
     _app = app.App(
         wave_pause,

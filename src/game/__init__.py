@@ -10,7 +10,15 @@ src/game/__init__.py
 Le sous-module `game` héberge la base du jeu: logique et interface.
 """
 
+from . import debug
+
+debug.Debugger(
+    level=-1,
+    reset_history=True,
+)
+
 from . import (
     constants, scene, ids, states, entity, 
     base_effects, base_towers, base_shots, base_ships, app, inputs,
+    drone_tower,
 )
