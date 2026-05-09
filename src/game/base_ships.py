@@ -41,7 +41,7 @@ class BaseShip(Entity):
 
         Contient des implémentations de base, et **doit être instanciée**. 
         """
-        self.id = state.set_id(self)
+        self.id = state.entities.get_id_for(self)
         self.state = state
         self.life = self.BASE_LIFE
         self.has_escaped = False
@@ -73,20 +73,27 @@ pos={self.position.x:.1f};{self.position.y:.1f}, life={self.life}"
     def get_position(self) -> Vector2D:
         return self.position
 
-    def earn_money(self) -> None:
+    def earn_reward(self) -> None:
         """
-        Récompense le joueur si les conditions sont respectées.
+        Récompense le joueur si les conditions sont respectées. Appelé par `on_death`.
         """
         if not self.has_escaped:
             self.state.money += self.REWARD
 
+    def death_effects(self) -> None:
+        """
+        Effets optionnels au coulage du bateau. Appelé par `on_death`.
+        """
+        ...
+
     def on_death(self) -> None:
         """
         Actions réalisées à la mort du `Ship` (`life`=0):
-        - gain;
-        - effets optionnels.
+        - gain (`earn_reward`);
+        - effets optionnels (`death_effects`).
         """
-        self.earn_money()
+        self.earn_reward()
+        self.death_effects()
 
     def update(self) -> None:
         """

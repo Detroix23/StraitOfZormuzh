@@ -11,7 +11,9 @@ from maths.vectors import Vector2D
 ARGUMENTS: Final[list[str]] = [
     "--no-pause",
     "--no-music",
+    "--debug",
 ]
+DEBUG: Final[bool] = False
 
 DISCLAIMER_MESSAGE_FR: Final[str] = """
 

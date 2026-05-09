@@ -49,10 +49,11 @@ class ShotDrone(BaseShot):
     def on_hit(self) -> None:
         self.life = 0
         self.target.increment_life(-self.DAMAGE)
-        self.state.set_id(Explosion(
+        Explosion(
+            self.state,
             self.position.clone(),
             speed=2,
-        ))
+        )
         return 
 
     def update(self) -> None:

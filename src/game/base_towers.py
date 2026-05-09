@@ -57,7 +57,7 @@ class BaseTower(Entity):
 
         **Automatiquement assigné un ID et enregistré dans le registre d'entité.**
         """
-        self.id = state.set_id(self)
+        self.id = state.entities.get_id_for(self)
         self.life = 1
         self.state = state
         self.position = position
@@ -102,7 +102,7 @@ pos={self.position.x:.1f};{self.position.y:.1f}, reload={self.reload_time}"
 
         # Determiner cible.
         for target in self.state.list_entities():
-            if target.get_type() == EntityType.ENEMY:
+            if target.is_enemy():
                 distance: float = (
                     target.get_position() 
                     - self.position
@@ -110,6 +110,7 @@ pos={self.position.x:.1f};{self.position.y:.1f}, reload={self.reload_time}"
 
                 if distance < self.range * self.range: 
                     self.shoot(target)
+                    break
 
     def draw(self) -> None:
         pyxel.blt(

@@ -12,13 +12,12 @@ import pyxel
 
 # Internal imports.
 from game.constants import (
-    PYXRES_PATH, DISCLAIMER_MESSAGE_FR,
+    DEBUG, PYXRES_PATH, DISCLAIMER_MESSAGE_FR,
     WINDOW_TITLE, WINDOW_HEIGHT, WINDOW_WIDTH, WINDOW_FPS
 )
 from game.scene import SceneObject
-from game.ids import SupportId
 from game.states import GameplayState, GameState
-from game.entity import EntityType
+from game.entity import EntityType, Entity
 from game.ships import CargoShip, WarShip, OilShip
 from game.interfaces import InformationPad
 from game.inputs import Mouse
@@ -35,8 +34,9 @@ class App(SceneObject):
     information_pad: InformationPad
     mouse: Mouse
 
-    debug: bool
+    monitor: bool
     entities_monitor: str
+    effects_monitor: str
 
     def __init__(
         self,
@@ -61,8 +61,9 @@ class App(SceneObject):
         self.information_pad = InformationPad(self.state)
         self.mouse = Mouse(self.state)
 
-        self.debug = True
+        self.monitor = False
         self.entities_monitor = ""
+        self.effects_monitor = ""
 
         try:
             pyxel.load(str(PYXRES_PATH))
@@ -82,14 +83,17 @@ class App(SceneObject):
         print(DISCLAIMER_MESSAGE_FR)
         pyxel.run(self.update, self.draw)
 
-    def set_id(self, new: SupportId) -> int:
+    def set_id(self, new: Entity) -> int:
         """
-        Renvoie un ID unique pour tout type compris dans `SupportId`,
+        Renvoie un ID unique pour toute `Entity`.
         grâce aux `IdAssigner` qui sauvegardent `new` dans leur registre.
 
         *Portage au même niveau la méthode `set_id` de `state`.*
         """
-        return self.state.set_id(new)
+        if new.is_effect():
+            return self.state.effects.get_id_for(new)   # pyright: ignore[reportArgumentType]
+        else:
+            return self.state.entities.get_id_for(new)
 
     def spawn(self) -> None:
         if pyxel.frame_count % 16 == 0:
@@ -125,8 +129,8 @@ class App(SceneObject):
 
         elif self.state.gameplay_state == GameplayState.PAUSE or self.state.pause_time > 0:
             self.state.gameplay_state = GameplayState.PAUSE
-            self.state.pause_time -= 1
-            if self.state.pause_time == 0:
+            self.state.pause_time = max(0, self.state.pause_time - 1)
+            if self.state.pause_time <= 0:
                 self.state.gameplay_state = GameplayState.WAVE
 
         elif self.state.gameplay_state == GameplayState.WAVE:
@@ -155,11 +159,15 @@ class App(SceneObject):
         for entity in self.state.entities.get_registered():
             entity.update()
             if entity.get_life() <= 0:
+                if DEBUG:
+                    print(f"(?) game.app.App.update() Killed entity: {entity}")
                 self.state.entities.delete_id(entity.get_id())
         
         for effect in self.state.effects.get_registered():
             effect.update()
             if effect.get_life() <= 0:
+                if DEBUG:
+                    print(f"(?) game.app.App.update() Killed effect: {effect}")
                 self.state.effects.delete_id(effect.get_id())
 
 
@@ -167,12 +175,16 @@ class App(SceneObject):
         self.mouse.update()
 
         # Debug informations.
-        if self.debug:
+        if self.monitor:
             entities_lines: int = len(self.entities_monitor.splitlines())
             self.entities_monitor = str(self.state.entities)
-            sys.stdout.write(f"\x1b[{entities_lines}A")
+            effects_lines: int = len(self.effects_monitor.splitlines())
+            self.effects_monitor = str(self.state.effects)
+
+            sys.stdout.write(f"\x1b[{entities_lines+effects_lines}A")
             sys.stdout.write(f"\x1b[J")
             sys.stdout.write(f"{self.entities_monitor}\n")
+            sys.stdout.write(f"{self.effects_monitor}\n")
             sys.stdout.flush()
 
 

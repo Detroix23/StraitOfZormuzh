@@ -7,4 +7,4 @@ Toute structure ou fonction qui ne sont pas directement la logique du jeu sont d
 dans le sous-modules `maths`.
 """
 
-from . import vectors
+from . import vectors, floats

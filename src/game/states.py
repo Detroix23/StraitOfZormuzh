@@ -3,16 +3,18 @@
 states.py
 """
 import enum
+from typing import TYPE_CHECKING, Optional
 
+
+if TYPE_CHECKING:
+    from game.entity import Entity
+    from game.base_effects import Effect
 from game.constants import STARTING_MONEY
-from game.ids import IdAssigner, SupportId
-from game.entity import Entity
-from game.effects import Effect
+from game.ids import IdAssigner
 
 
-game_state: 'GameState | None' = None
+_game_state: Optional['GameState'] = None
 """ Héberge le singleton `GameState`. """
-
 
 class GameplayState(enum.Enum):
     """
@@ -30,8 +32,9 @@ class GameState:
     # Ressources communes du `GameState`.
     Enregistre toute les variables devant être partagées.
 
-    **Structure**:
-    - Singleton.
+    **Singleton** acquis avec:
+    - `GameState()` (constructeur unique);
+    - `_game_state` (variable privée);
 
     **Attributs**:
     - `gameplay_state`: `GameplayState`;
@@ -46,8 +49,8 @@ class GameState:
     - `wave_out`: `bool`;
     """
     gameplay_state: GameplayState
-    entities: IdAssigner[Entity]
-    effects: IdAssigner[Effect]
+    entities: IdAssigner['Entity']
+    effects: IdAssigner['Effect']
 
     life: int
     money: int
@@ -63,24 +66,29 @@ class GameState:
         """
         Crée, ou récupère, l'objet singleton `GameState`.
         """
-        global game_state
+        global _game_state
         
-        if game_state is None:
+        if _game_state is None:
             print("(?) game.states.GameState.__new__() First time creation.")
-            new_state: GameState = super(GameState, cls).__new__(cls)
-            game_state = new_state
-            return game_state
+            _game_state = super(GameState, cls).__new__(cls)
+            _game_state.reset()
+            return _game_state
         else:
             print("(?) game.states.GameState.__new__() Already created: passing singleton.")
-            return game_state
+            return _game_state
 
     def __init__(self) -> None:
         """
-        Instancie `GameState` et initialise les attributs aux valeurs par défaut.
+        Instancie `GameState` sans toucher aux valeurs.
+        """
+        
+    def reset(self) -> None:
+        """
+        Initialise les attributs aux valeurs par défaut.
         """
         self.gameplay_state = GameplayState.PAUSE
-        self.entities = IdAssigner[Entity]("Entities")
-        self.effects = IdAssigner[Effect]("Effects")
+        self.entities = IdAssigner['Entity']("Entities")
+        self.effects = IdAssigner['Effect']("Effects")
 
         self.life = 5
         self.money = STARTING_MONEY
@@ -90,25 +98,10 @@ class GameState:
         self.wave_spawns = 0
         self.wave_out = False
 
-    def set_id(self, new: SupportId) -> int:
-        """
-        Renvoie un ID unique pour tout type compris dans `SupportId`,
-        grâce aux `IdAssigner` qui sauvegardent `new` dans leur registre. 
-        """
-
-        # print(f"(?) game.app.App.set_id(new={new}) Setting.")
-        if isinstance(new, Effect):
-            return self.effects.get_id_for(new)
-        elif isinstance(new, Entity):  # pyright: ignore[reportUnnecessaryIsInstance]
-            return self.entities.get_id_for(new)
-        else:
-            print(f"(!) game.app.App.set_id(new={new}) Doesn't support id.")
-            return -1
-    
-    def list_entities(self) -> list[Entity]:
+    def list_entities(self) -> list['Entity']:
         return self.entities.get_registered()
     
-    def list_effects(self) -> list[Effect]:
+    def list_effects(self) -> list['Effect']:
         return self.effects.get_registered()
     
     def is_game_over(self) -> bool:
@@ -119,4 +112,3 @@ class GameState:
     
     def is_pause(self) -> bool:
         return self.gameplay_state == GameplayState.PAUSE
-

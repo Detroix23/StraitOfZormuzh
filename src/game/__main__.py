@@ -28,6 +28,9 @@ def main() -> None:
     if "--no-music" in arguments:
         print("(?) game.main() Argument: `--no-music` enabled.")
         enable_music = False
+    if "--debug" in arguments:
+        print("(?) game.main() Argument: `--debug` enabled.")
+        constants.DEBUG = True
 
     _app = app.App(
         wave_pause,

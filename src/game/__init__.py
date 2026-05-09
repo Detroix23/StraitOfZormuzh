@@ -11,6 +11,6 @@ Le sous-module `game` héberge la base du jeu: logique et interface.
 """
 
 from . import (
-    constants, scene, app, ids, effects, entity,
-    base_towers, base_shots,  base_ships, inputs,
+    constants, scene, ids, states, entity, 
+    base_effects, base_towers, base_shots, base_ships, app, inputs,
 )

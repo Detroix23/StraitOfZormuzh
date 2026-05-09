@@ -4,15 +4,11 @@ src/game/ids.py
 """
 from typing import TYPE_CHECKING, TypeVar, Generic
 
-from game.effects import Effect
-from game.entity import Entity
-
 if TYPE_CHECKING:
     from game.entity import Entity
-    from game.effects import Effect
+from game.debug import dp
 
-SupportId = Entity | Effect
-_T_ASSIGNER = TypeVar("_T_ASSIGNER", bound=SupportId)
+_T_ASSIGNER = TypeVar("_T_ASSIGNER", bound='Entity')
 
 
 class IdAssigner(Generic[_T_ASSIGNER]):
@@ -33,8 +29,17 @@ class IdAssigner(Generic[_T_ASSIGNER]):
         if len(self.ids) == 0:
             return f"IdAssigner[{self.name}]: ∅"
 
-        return (f"IdAssigner[{self.name}]:\n"
-            + "\n".join([f"- {id}: {key}" for id, key in self.ids.items()]))
+        items: list[str] = []
+        for id, key in self.ids.items():
+            try:
+                items.append(f"- {id}: {key}")
+            except AttributeError:
+                items.append(f"- {id}: {key.__class__.__name__}")
+
+        return (
+            f"IdAssigner[{self.name}]:\n"
+            + "\n".join(items)
+        )
 
     def clear(self) -> None:
         """
@@ -51,6 +56,9 @@ class IdAssigner(Generic[_T_ASSIGNER]):
 
         Sauvegarde le `receiver` dans le registre d'`ids`.
         """
+        dp(f"ids.IdAssigner.get_id_for(receiver={receiver.__class__.__name__}) Getting...")
+        dp(f"Before: {self}", 0)
+
         try:
             already_assigned: int = receiver.get_id()
             self.ids[already_assigned] = receiver
@@ -61,9 +69,12 @@ class IdAssigner(Generic[_T_ASSIGNER]):
         current: int = 0
         while current in self.ids.keys():
             current += 1
+
         assert current not in self.ids.keys()
         self.ids[current] = receiver
         receiver.set_id(current)
+        dp(f"After: {self}", 0)
+
         return current
 
     def delete_id(self, id: int) -> _T_ASSIGNER | None:
@@ -72,11 +83,16 @@ class IdAssigner(Generic[_T_ASSIGNER]):
         
         Renvoie l'élément supprimé de type `_T_ASSIGNER`, ou `None` s'il n'existe pas.
         """
-        try:
-            return self.ids.pop(id)
+        deleted: _T_ASSIGNER | None = None
+        dp(f"ids.IdAssigner.delete_id(id={id}) Trying to delete...")
+        dp(f"Before: {self}", 0)
 
-        except KeyError:
-            print(f"(?) ids.delete_id(id={id}) Not existant.")
-            print(self)
-            return None
+        try:
+            deleted = self.ids.pop(id)
+            dp("Success.", 0)
         
+        except KeyError: 
+            dp(f"ids.IdAssigner.delete_id(id={id}) Id not existant.", 2)  
+
+        dp(f"After: {self}", 0)
+        return deleted

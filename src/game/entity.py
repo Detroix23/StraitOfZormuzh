@@ -14,9 +14,10 @@ class EntityType(enum.Enum):
     # Distingue les `EntityType`.
     Permet de distinguer les fils de `Entity`.
     """
-    TOWER = 0
-    ENEMY = 1
-    SHOT = 2
+    EFFECT = 0
+    TOWER = 1
+    ENEMY = 2 
+    SHOT = 3 
 
 
 class Entity(SceneObject, abc.ABC):
@@ -37,7 +38,6 @@ class Entity(SceneObject, abc.ABC):
         return f"{self.__class__.__name__}: id={self.get_id()}, \
 pos={self.get_position().x:.1f};{self.get_position().y:.1f}, life={self.get_life()}"
 
-
     @abc.abstractmethod
     def get_id(self) -> int: ...
 
@@ -55,3 +55,15 @@ pos={self.get_position().x:.1f};{self.get_position().y:.1f}, life={self.get_life
 
     @abc.abstractmethod 
     def get_position(self) -> 'Vector2D': ...
+
+    def is_effect(self) -> bool:
+        return self.get_type() == EntityType.EFFECT
+
+    def is_tower(self) -> bool:
+        return self.get_type() == EntityType.TOWER
+
+    def is_shot(self) -> bool:
+        return self.get_type() == EntityType.SHOT
+    
+    def is_enemy(self) -> bool:
+        return self.get_type() == EntityType.ENEMY

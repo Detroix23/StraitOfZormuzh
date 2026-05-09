@@ -18,7 +18,6 @@ class SceneObject(abc.ABC):
     - `App`;
     - `InformationPad`.
     """
-    
     @abc.abstractmethod
     def update(self) -> None:
         """

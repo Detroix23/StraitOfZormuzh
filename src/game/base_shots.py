@@ -52,7 +52,7 @@ class BaseShot(Entity):
         **Automatiquement assigné un ID et enregistré dans le registre d'entité.**
         """
         self.state = state
-        self.id = state.set_id(self)
+        self.id = state.entities.get_id_for(self)
         self.life = 1
         self.position = position
         self.inertia = Vector2D(0.0, 0.0)

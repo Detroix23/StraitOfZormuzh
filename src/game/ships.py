@@ -12,7 +12,8 @@ from game.explosions import Explosion
 @final
 class CargoShip(BaseShip):
     """
-    # Ennemi 1. Porte-container.
+    # Porte-container (`BaseShip`).
+    Ennemi 2. 
     """
     BASE_LIFE: int = 100
     SPRITE_POSITION: tuple[int, int] = (32, 16)
@@ -25,7 +26,8 @@ class CargoShip(BaseShip):
 @final
 class OilShip(BaseShip):
     """
-    # Ennemi 2. Pétrolier.
+    # Pétrolier (`BaseShip`).
+    Ennemi 2. 
     """
     BASE_LIFE: int = 150
     SPRITE_POSITION: tuple[int, int] = (16,16)
@@ -34,21 +36,22 @@ class OilShip(BaseShip):
     def __init__(self, state: GameState) -> None:
         super().__init__(state, 1.0)
 
-    def on_death(self) -> None:
-        self.state.set_id(Explosion(
+    def death_effects(self) -> None:
+        Explosion(
+            self.state,
             self.position.clone(),
             speed=3,
             scale=2.1,
             rotation=16.0,
-        ))
-        self.earn_money()
+        )
         return 
 
 
 @final
 class WarShip(BaseShip):
     """
-    # Ennemi 3. Bateau de Guerre.
+    # Bateau de Guerre (`BaseShip`).
+    Ennemi 3.
     """
     BASE_LIFE: int = 250
     SPRITE_POSITION: tuple[int, int] = (48,16)
