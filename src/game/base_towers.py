@@ -2,6 +2,7 @@
 # Le détroit de Zormuzh.
 src/game/towers.py
 """
+import enum
 from typing import Final
 
 import pyxel
@@ -10,18 +11,27 @@ from maths.vectors import Vector2D
 from game.constants import TRANSPARENCY
 from game.entity import Entity, EntityType
 from game.states import GameState
-from game.shots import ShotDrone
+
+
+class TowerType(enum.Enum):
+    """
+    # Choix parmi les `Tower`s disponibles.
+    """
+    DRONE = 0
+
 
 class BaseTower(Entity):
     """
     # Classe de base, générique `BaseTower`.
     """
     TYPE: Final[EntityType] = EntityType.TOWER
+    TOWER: TowerType
     RELOAD: int 
     TEXTURE_ID: tuple[int, int]
 
     id: int
     state: GameState
+    life: int
     range: float
     position: Vector2D
     reload_time: int
@@ -35,7 +45,7 @@ class BaseTower(Entity):
         """
         Méthode statique usitée pour faire naître le tir de la tour.
         """
-        ...
+        raise NotImplementedError(f"(X) towers.BaseTower.spawn_projectile() Base method not implemented.")
 
     def __init__(
         self, 
@@ -48,6 +58,7 @@ class BaseTower(Entity):
         **Automatiquement assigné un ID et enregistré dans le registre d'entité.**
         """
         self.id = state.set_id(self)
+        self.life = 1
         self.state = state
         self.position = position
         self.range = 60.0
@@ -67,9 +78,10 @@ pos={self.position.x:.1f};{self.position.y:.1f}, reload={self.reload_time}"
         return self.position
 
     def get_life(self) -> int:
-        return 1
+        return self.life
 
     def increment_life(self, increment: int) -> None:
+        self.life += increment
         return
 
     def get_type(self) -> EntityType:
@@ -110,26 +122,3 @@ pos={self.position.x:.1f};{self.position.y:.1f}, reload={self.reload_time}"
             8,
             colkey=TRANSPARENCY,
         )
-
-
-class TowerDrone(BaseTower):
-    """
-    # Tour 1. Tourelle lance-drone.
-    """
-    RELOAD: int = 20
-    TEXTURE_ID: tuple[int, int] = (56, 64)
-
-    @staticmethod
-    def spawn_projectile(
-        state: GameState, 
-        position: Vector2D, 
-        target: Entity
-    ) -> ShotDrone:
-        return ShotDrone(state, position, target)
-
-    def __init__(
-        self, 
-        state: GameState, 
-        position: Vector2D
-    ) -> None:
-        super().__init__(state, position)

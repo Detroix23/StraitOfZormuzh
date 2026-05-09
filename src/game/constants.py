@@ -8,11 +8,16 @@ from typing import Final
 from maths.vectors import Vector2D
 
 
+ARGUMENTS: Final[list[str]] = [
+    "--no-pause",
+    "--no-music",
+]
+
 DISCLAIMER_MESSAGE_FR: Final[str] = """
 
-╔═╦════════════════════════════════════════════════════════════════════════════════════════════╗
-║!║ Toute ressemblance à quelque évènement, personnes, organisations, serait purement fortuite.║
-╚═╩════════════════════════════════════════════════════════════════════════════════════════════╝
+╔═╦═══════════════════════════════════════════════════════════════════════════════════════════╗
+║!║Toute ressemblance à quelque évènement, personnes, organisations, serait purement fortuite.║
+╚═╩═══════════════════════════════════════════════════════════════════════════════════════════╝
 
 """
 
@@ -21,6 +26,7 @@ PYXRES_PATH: Final[pathlib.Path] = pathlib.Path("../../resources/theme.pyxres")
 WINDOW_TITLE: Final[str] = "Détroit de Zormuzh © par le Samossad."
 WINDOW_HEIGHT: Final[int] = 160
 WINDOW_WIDTH: Final[int] = 128
+WINDOW_FPS: Final[int] = 25
 TRANSPARENCY: Final[int] = 8
 
 DEFAULT_WAVE_PAUSE: int = 230

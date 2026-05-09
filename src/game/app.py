@@ -5,15 +5,15 @@ app.py
 # Built-in imports.
 import sys
 import random
-from typing import Final
+from typing import Final, final
 
 # External imports.
 import pyxel
 
 # Internal imports.
 from game.constants import (
-    PYXRES_PATH, WINDOW_TITLE, WINDOW_HEIGHT, WINDOW_WIDTH, 
-    DISCLAIMER_MESSAGE_FR
+    PYXRES_PATH, DISCLAIMER_MESSAGE_FR,
+    WINDOW_TITLE, WINDOW_HEIGHT, WINDOW_WIDTH, WINDOW_FPS
 )
 from game.scene import SceneObject
 from game.ids import SupportId
@@ -24,11 +24,13 @@ from game.interfaces import InformationPad
 from game.inputs import Mouse
 
 
+@final
 class App(SceneObject):
     """
     # `App` principale du jeu.
     """
     wave_pause: Final[int]
+    music_enabled: bool
     state: GameState
     information_pad: InformationPad
     mouse: Mouse
@@ -39,6 +41,7 @@ class App(SceneObject):
     def __init__(
         self,
         wave_pause: int,
+        music_enabled: bool,
     ) -> None:
         """
         Crée et lance `App`.
@@ -48,10 +51,11 @@ class App(SceneObject):
             width=WINDOW_WIDTH,
             height=WINDOW_HEIGHT,
             title=WINDOW_TITLE,
-            fps=25,
+            fps=WINDOW_FPS,
             quit_key=pyxel.KEY_ESCAPE,
         )
         self.wave_pause = wave_pause
+        self.music_enabled = music_enabled
         self.state = GameState()
 
         self.information_pad = InformationPad(self.state)
@@ -69,8 +73,9 @@ class App(SceneObject):
             exit(1)
         print(f"(?) game.app.App() `pyxres` resource file loaded ({PYXRES_PATH}).")
 
-        pyxel.playm(msc=0, loop=True)
-
+        if self.music_enabled:
+            pyxel.playm(msc=0, loop=True)
+        
         self.start_pause()
         print("(?) game.app.App() Pyxel running...")
 

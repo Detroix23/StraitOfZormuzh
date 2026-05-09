@@ -16,7 +16,7 @@ game_state: 'GameState | None' = None
 
 class GameplayState(enum.Enum):
     """
-	# Etat de la boucle `GameplayState`.
+	# État de la boucle `GameplayState`.
     Décrit l'état du cycle de jeu, entre pauses et vagues.
     """
     PAUSE = 0
@@ -28,7 +28,7 @@ class GameplayState(enum.Enum):
 class GameState:
     """
     # Ressources communes du `GameState`.
-    Enregsitre toute les variables devant être partagées.
+    Enregistre toute les variables devant être partagées.
 
     **Structure**:
     - Singleton.

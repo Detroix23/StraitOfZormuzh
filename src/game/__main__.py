@@ -20,13 +20,18 @@ def main() -> None:
     arguments: list[str] = sys.argv
     
     wave_pause: int = constants.DEFAULT_WAVE_PAUSE
+    enable_music: bool = True
 
     if "--no-pause" in arguments:
         print("(?) game.main() Argument: `--no-pause` enabled.")
         wave_pause = 1
+    if "--no-music" in arguments:
+        print("(?) game.main() Argument: `--no-music` enabled.")
+        enable_music = False
 
     _app = app.App(
         wave_pause,
+        enable_music,
     )
 
 main()

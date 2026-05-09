@@ -7,7 +7,7 @@ import pyxel
 from maths.vectors import Vector2D
 from game.constants import BUILD_TILES_GROUND
 from game.states import GameState
-from game.towers import TowerDrone
+from game.drone_tower import TowerDrone
 
 
 class Mouse:
