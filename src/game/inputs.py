@@ -92,7 +92,7 @@ class Mouse:
                     )   
     
     def draw(self) -> None:
-        if self.state.is_game_over():
+        if self.state.is_game_over() or self.state.is_introduction():
             pyxel.rect(
                 pyxel.mouse_x,
                 pyxel.mouse_y,

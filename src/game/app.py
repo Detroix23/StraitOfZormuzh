@@ -5,7 +5,7 @@ app.py
 # Built-in imports.
 import sys
 import random
-from typing import Final, final
+from typing import final
 
 # External imports.
 import pyxel
@@ -19,6 +19,7 @@ from game.debug import debugger
 from game.scene import SceneObject
 from game.states import GameplayState, GameState
 from game.entity import EntityType, Entity
+from game.menu import Introduction
 from game.ships import CargoShip, WarShip, OilShip
 from game.interfaces import InformationPad
 from game.inputs import Mouse, mouse_clicked
@@ -29,9 +30,10 @@ class App(SceneObject):
     """
     # `App` principale du jeu.
     """
-    wave_pause: Final[int]
     music_enabled: bool
     state: GameState
+
+    introduction: Introduction
     information_pad: InformationPad
     mouse: Mouse
 
@@ -47,6 +49,7 @@ class App(SceneObject):
         """
         Crée l'instance d'`App`. *Ne lance pas le jeu*.
         """
+
         debugger.print("game.app.App() Pyxel initialization...")
         pyxel.init(
             width=WINDOW_WIDTH,
@@ -55,10 +58,12 @@ class App(SceneObject):
             fps=WINDOW_FPS,
             quit_key=pyxel.KEY_NONE,
         )
-        self.wave_pause = wave_pause
         self.music_enabled = music_enabled
-        self.state = GameState()
+        self.state = GameState(
+            wave_pause,
+        )
 
+        self.introduction = Introduction(self.state)
         self.information_pad = InformationPad(self.state)
         self.mouse = Mouse(self.state)
 
@@ -84,8 +89,7 @@ class App(SceneObject):
         debugger.print("game.app.App.run() Launching app...")
         if self.music_enabled:
             pyxel.playm(msc=0, loop=True)
-        
-        self.start_pause()
+
         debugger.print("game.app.App.run() Pyxel running...")
 
         print(DISCLAIMER_MESSAGE_FR)
@@ -129,10 +133,8 @@ class App(SceneObject):
             self.state.wave_spawns = 0
 
     def start_pause(self) -> None:
-        self.state.wave += 1
-        self.state.wave_out = False
-        self.state.pause_time = self.wave_pause
-        self.state.gameplay_state = GameplayState.PAUSE
+        self.state.start_pause()
+        return
 
     def update(self) -> None:
         """
@@ -140,6 +142,11 @@ class App(SceneObject):
         """
         if pyxel.btn(QUIT_KEY):
             self.fin()
+
+        self.introduction.update()
+
+        if self.state.gameplay_state == GameplayState.INTRODUCTION:
+            pass
 
         elif self.state.gameplay_state == GameplayState.GAME_OVER:
             if mouse_clicked():
@@ -212,9 +219,12 @@ class App(SceneObject):
         """
         pyxel.cls(pyxel.COLOR_BLACK)
 
-        if self.state.gameplay_state == GameplayState.GAME_OVER:
+        if self.state.gameplay_state == GameplayState.INTRODUCTION:
+            pass
+
+        elif self.state.gameplay_state == GameplayState.GAME_OVER:
             pyxel.cls(pyxel.COLOR_BLACK)
-        
+
         else:
             # Tilemap.
             pyxel.bltm(
@@ -234,6 +244,9 @@ class App(SceneObject):
             for effect in self.state.effects.get_registered():
                 effect.draw()
 
-        # Interfaces.
+            # Interfaces.
+            self.information_pad.draw()
+        
+        self.introduction.draw()
+
         self.mouse.draw()
-        self.information_pad.draw()
