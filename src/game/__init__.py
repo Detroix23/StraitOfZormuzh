@@ -12,10 +12,8 @@ Le sous-module `game` héberge la base du jeu: logique et interface.
 
 from . import debug
 
-debug.Debugger(
-    level=-1,
-    reset_history=True,
-)
+if not hasattr(debug, "debugger"):
+    debug.Debugger(-1)
 
 from . import (
     constants, scene, ids, states, entity, 

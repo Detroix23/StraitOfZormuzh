@@ -12,7 +12,7 @@ import pyxel
 
 # Internal imports.
 from game.constants import (
-    PYXRES_PATH, DISCLAIMER_MESSAGE_FR,
+    PYXRES_PATH, DISCLAIMER_MESSAGE_FR, QUIT_KEY,
     WINDOW_TITLE, WINDOW_HEIGHT, WINDOW_WIDTH, WINDOW_FPS
 )
 from game.debug import debugger
@@ -45,15 +45,15 @@ class App(SceneObject):
         music_enabled: bool,
     ) -> None:
         """
-        Crée et lance `App`.
+        Crée l'instance d'`App`. *Ne lance pas le jeu*.
         """
-        print("(?) game.app.App() Pyxel initialization...")
+        debugger.print("game.app.App() Pyxel initialization...")
         pyxel.init(
             width=WINDOW_WIDTH,
             height=WINDOW_HEIGHT,
             title=WINDOW_TITLE,
             fps=WINDOW_FPS,
-            quit_key=pyxel.KEY_ESCAPE,
+            quit_key=pyxel.KEY_NONE,
         )
         self.wave_pause = wave_pause
         self.music_enabled = music_enabled
@@ -73,16 +73,30 @@ class App(SceneObject):
             print(f"(X) game.app.App() Error while loading ressource file at `{PYXRES_PATH}`.")
             print(f"Full: \n```\n{exception}\n```")
             exit(1)
-        print(f"(?) game.app.App() `pyxres` resource file loaded ({PYXRES_PATH}).")
+        
+        else:
+            debugger.print(f"game.app.App() `pyxres` resource file loaded ({PYXRES_PATH}).")
 
+    def run(self) -> None:
+        """
+        Lance le jeu et son interface.
+        """
+        debugger.print("game.app.App.run() Launching app...")
         if self.music_enabled:
             pyxel.playm(msc=0, loop=True)
         
         self.start_pause()
-        print("(?) game.app.App() Pyxel running...")
+        debugger.print("game.app.App.run() Pyxel running...")
 
         print(DISCLAIMER_MESSAGE_FR)
         pyxel.run(self.update, self.draw)
+
+    def fin(self) -> None:
+        """
+        Ferme le jeu.
+        """
+        debugger.print("game.app.App.fin() Quitting...", 2)
+        pyxel.quit()
 
     def set_id(self, new: Entity) -> int:
         """
@@ -123,8 +137,10 @@ class App(SceneObject):
         """
         Mise à jour de l'application.
         """
-        
-        if self.state.gameplay_state == GameplayState.GAME_OVER:
+        if pyxel.btn(QUIT_KEY):
+            self.fin()
+
+        elif self.state.gameplay_state == GameplayState.GAME_OVER:
             self.state.entities.clear()
             self.state.effects.clear()
 

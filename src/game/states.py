@@ -3,18 +3,16 @@
 states.py
 """
 import enum
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 
 if TYPE_CHECKING:
     from game.entity import Entity
     from game.base_effects import Effect
 from game.constants import STARTING_MONEY
+from game.debug import debugger
 from game.ids import IdAssigner
 
-
-_game_state: Optional['GameState'] = None
-""" Héberge le singleton `GameState`. """
 
 class GameplayState(enum.Enum):
     """
@@ -48,6 +46,8 @@ class GameState:
     - `wave_spawns`: `int`;
     - `wave_out`: `bool`;
     """
+    _game_state: GameState | None = None
+
     gameplay_state: GameplayState
     entities: IdAssigner['Entity']
     effects: IdAssigner['Effect']
@@ -66,16 +66,17 @@ class GameState:
         """
         Crée, ou récupère, l'objet singleton `GameState`.
         """
-        global _game_state
+        global game_state
         
-        if _game_state is None:
-            print("(?) game.states.GameState.__new__() First time creation.")
-            _game_state = super(GameState, cls).__new__(cls)
-            _game_state.reset()
-            return _game_state
+        if cls._game_state is None:
+            debugger.print("game.states.GameState.__new__() First time creation.")
+            cls._game_state = super(GameState, cls).__new__(cls)
+            cls._game_state.reset()
+            game_state = cls._game_state
+            return cls._game_state
         else:
-            print("(?) game.states.GameState.__new__() Already created: passing singleton.")
-            return _game_state
+            debugger.print("game.states.GameState.__new__() Already created: passing singleton.")
+            return cls._game_state
 
     def __init__(self) -> None:
         """
@@ -112,3 +113,7 @@ class GameState:
     
     def is_pause(self) -> bool:
         return self.gameplay_state == GameplayState.PAUSE
+
+
+game_state: GameState
+""" Héberge le singleton `GameState`. """

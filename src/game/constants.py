@@ -5,6 +5,8 @@ src/game/constants.py
 import pathlib
 from typing import Final
 
+import pyxel
+
 from maths.vectors import Vector2D
 
 
@@ -23,6 +25,7 @@ DISCLAIMER_MESSAGE_FR: Final[str] = """
 """
 
 PYXRES_PATH: Final[pathlib.Path] = pathlib.Path("../../resources/theme.pyxres")
+QUIT_KEY: Final[int] = pyxel.KEY_ESCAPE
 
 WINDOW_TITLE: Final[str] = "Détroit de Zormuzh © par le Samossad."
 WINDOW_HEIGHT: Final[int] = 160
