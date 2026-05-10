@@ -21,7 +21,7 @@ from game.states import GameplayState, GameState
 from game.entity import EntityType, Entity
 from game.ships import CargoShip, WarShip, OilShip
 from game.interfaces import InformationPad
-from game.inputs import Mouse
+from game.inputs import Mouse, mouse_clicked
 
 
 @final
@@ -95,7 +95,8 @@ class App(SceneObject):
         """
         Ferme le jeu.
         """
-        debugger.print("game.app.App.fin() Quitting...", 2)
+        debugger.print("game.app.App.fin() Quitting and writing log...", 2)
+        debugger.save_logs()
         pyxel.quit()
 
     def set_id(self, new: Entity) -> int:
@@ -141,6 +142,8 @@ class App(SceneObject):
             self.fin()
 
         elif self.state.gameplay_state == GameplayState.GAME_OVER:
+            if mouse_clicked():
+                self.fin()
             self.state.entities.clear()
             self.state.effects.clear()
 

@@ -6,7 +6,7 @@ from typing import final
 
 from game.states import GameState
 from game.base_ships import BaseShip
-from game.explosions import Explosion
+from game.explosions import Explosion, Sink
 
 
 @final
@@ -21,6 +21,16 @@ class CargoShip(BaseShip):
 
     def __init__(self, state: GameState) -> None:
         super().__init__(state, 0.9)
+
+    def death_effects(self) -> None:
+        Sink(
+            self.state,
+            self.position.clone(),
+            speed=3,
+            scale=1.0,
+            rotation=0.0,
+        )
+        return
 
 
 @final
@@ -60,3 +70,12 @@ class WarShip(BaseShip):
     def __init__(self, state: GameState) -> None:
         super().__init__(state, 1.2)
     
+    def death_effects(self) -> None:
+        Sink(
+            self.state,
+            self.position.clone(),
+            speed=3,
+            scale=1.0,
+            rotation=0.0,
+        )
+        return

@@ -77,7 +77,7 @@ class GameState:
         else:
             debugger.print("game.states.GameState.__new__() Already created: passing singleton.")
             return cls._game_state
-
+    
     def __init__(self) -> None:
         """
         Instancie `GameState` sans toucher aux valeurs.

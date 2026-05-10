@@ -33,7 +33,7 @@ WINDOW_WIDTH: Final[int] = 128
 WINDOW_FPS: Final[int] = 25
 TRANSPARENCY: Final[int] = 8
 
-DEFAULT_WAVE_PAUSE: int = 230
+DEFAULT_WAVE_PAUSE: int = 200
 STARTING_MONEY: int = 967
 
 START_POSITION: Final[Vector2D] = Vector2D(-16.0, 20.0)

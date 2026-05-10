@@ -34,8 +34,7 @@ class Mouse:
 
     def update(self) -> None:
         if self.state.is_game_over():
-            if mouse_clicked():
-                pyxel.quit()
+            pass
 
         else:
             # Effects.

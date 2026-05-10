@@ -82,18 +82,27 @@ pos={self.position.x:.1f};{self.position.y:.1f}, life={self.life}"
 
     def death_effects(self) -> None:
         """
-        Effets optionnels au coulage du bateau. Appelé par `on_death`.
+        Effets optionnels au coulage du bateau. Appelé `on_death`.
+        """
+        ...
+
+    def escape_effects(self) -> None:
+        """
+        Effets optionnels à la sortie du bateau. Appelé `on_death`.
         """
         ...
 
     def on_death(self) -> None:
         """
-        Actions réalisées à la mort du `Ship` (`life`=0):
+        Actions réalisées à la mort du `Ship` (`life`=0). Méthode englobant:
         - gain (`earn_reward`);
         - effets optionnels (`death_effects`).
         """
         self.earn_reward()
-        self.death_effects()
+        if not self.has_escaped:
+            self.death_effects()
+        else:
+            self.escape_effects()
 
     def update(self) -> None:
         """

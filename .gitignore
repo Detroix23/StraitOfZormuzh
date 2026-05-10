@@ -1,6 +1,9 @@
 # Venv
 .venv*
 
+# Logs.
+/logs/*
+
 # Python
 **.pyc
 */__pycache__

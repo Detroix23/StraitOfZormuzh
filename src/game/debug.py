@@ -3,12 +3,15 @@
 src/game/debug.py
 """
 import sys
+import pathlib
 import datetime
 
 LEVELS: dict[int, str] = {
     0: ">",
     1: "(?)",
     2: "(!)",
+    3: "(*)",
+    4: "(X)",
 }
 
 
@@ -16,6 +19,8 @@ class Debugger:
     """
     # Système de `Debugger` configurable.
     """
+    PATH_LOGS: pathlib.Path = pathlib.Path("../../logs/")
+
     _debugger: Debugger | None = None
     history: list[tuple[str, int, str]]
     level: int
@@ -29,9 +34,8 @@ class Debugger:
         if cls._debugger is None:
             cls._debugger = super(Debugger, cls).__new__(cls)
             debugger = cls._debugger
-            return cls._debugger
-        else:
-            return cls._debugger
+
+        return cls._debugger
 
     def __init__(self, level: int | None = None, reset_history: bool = False) -> None:
         """
@@ -43,6 +47,8 @@ class Debugger:
         if reset_history or not hasattr(self, "history"):
             self.history = []
         
+        return
+
     def print(self, message: str, level: int = 1, *, end: str = "\n", flush: bool = True) -> None:
         """
         Affichage de débogage. Activé si `DEBUG` est `True`.
@@ -64,6 +70,26 @@ class Debugger:
                 level,
                 message,
             ))
+
+        return
+
+    def save_logs(self) -> None:
+        """
+        Écrit un fichier avec l'entièreté des logs.
+        """
+        date: str = datetime.datetime.today().strftime("%d-%m-%Y_%Hh%Mm%S")
+        file_name: str = f"soz_{date}.log"
+
+        try:
+            with open(self.PATH_LOGS / file_name, "w") as file:
+                file.writelines([
+                    f"[{date}]({level}) {message}\n\n" for date, level, message in self.history
+                ])
+        except OSError as os_error:
+            self.print("Couldn't save logs.", 4)
+            self.print(f"Full: ```\n{os_error}\n```", 4)
+
+        return
 
 
 debugger: Debugger
