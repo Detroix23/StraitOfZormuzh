@@ -22,7 +22,7 @@ class GameplayState(enum.Enum):
     PAUSE = 0
     WAVE = 1
     GAME_OVER = 2
-    DIALOG = 3
+    MENU = 3
 
 
 class GameState:
