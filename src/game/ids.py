@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, TypeVar, Generic
 
 if TYPE_CHECKING:
     from game.entity import Entity
-from game.debug import debugger
+from helpers.debug import debugger
 
 _T_ASSIGNER = TypeVar("_T_ASSIGNER", bound='Entity')
 

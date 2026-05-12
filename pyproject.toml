@@ -1,6 +1,6 @@
 [project]
 name = "strait_of_zormuzh"
-version = "0.1.1"
+version = "0.1.2"
 description = "Tower defense situé dans le fictif détroit de Zormuzh. Fait en Python et Pyxel."
 authors = [
     { name="Detroix23", email="detroix23@gmail.com" },

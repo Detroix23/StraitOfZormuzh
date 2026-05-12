@@ -1,10 +1,11 @@
 """
 # Le détroit de Zormuzh.
-src/game/debug.py
+src/helpers/debug.py
 """
 import sys
 import pathlib
 import datetime
+from typing import Optional
 
 LEVELS: dict[int, str] = {
     0: ">",
@@ -21,7 +22,7 @@ class Debugger:
     """
     PATH_LOGS: pathlib.Path = pathlib.Path("../../logs/")
 
-    _debugger: Debugger | None = None
+    _debugger: Optional['Debugger'] = None
     history: list[tuple[str, int, str]]
     level: int
 

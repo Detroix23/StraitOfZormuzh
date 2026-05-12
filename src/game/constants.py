@@ -64,5 +64,5 @@ BUILD_TILES_WATER: Final[set[tuple[int, int]]] = {
 }
 BUILD_TILES_GROUND: Final[set[tuple[int, int]]] = {
     (4, 8),
-    (5, 9),
+    (5, 8),
 }

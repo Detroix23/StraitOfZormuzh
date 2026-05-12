@@ -11,11 +11,11 @@ from typing import final
 import pyxel
 
 # Internal imports.
+from helpers.debug import debugger
 from game.constants import (
     PYXRES_PATH, DISCLAIMER_MESSAGE_FR, QUIT_KEY,
     WINDOW_TITLE, WINDOW_HEIGHT, WINDOW_WIDTH, WINDOW_FPS
 )
-from game.debug import debugger
 from game.scene import SceneObject
 from game.states import GameplayState, GameState
 from game.entity import EntityType, Entity
@@ -81,6 +81,9 @@ class App(SceneObject):
         
         else:
             debugger.print(f"game.app.App() `pyxres` resource file loaded ({PYXRES_PATH}).")
+
+        # Set 'retro' mode.
+        pyxel.screen_mode(2)
 
     def run(self) -> None:
         """

@@ -9,7 +9,8 @@ src/game/main.py
 
 import sys
 
-from game import constants, app, debug
+from helpers import debug
+from game import constants, app
 
 def main() -> None:
     """

@@ -5,13 +5,12 @@ states.py
 import enum
 from typing import TYPE_CHECKING, Optional
 
-
 if TYPE_CHECKING:
     from game.menu import Introduction
     from game.entity import Entity
     from game.base_effects import Effect
+from helpers.debug import debugger
 from game.constants import STARTING_MONEY
-from game.debug import debugger
 from game.ids import IdAssigner
 
 
@@ -47,7 +46,7 @@ class GameState:
     - `wave_spawns`: `int`;
     - `wave_out`: `bool`;
     """
-    _game_state: Optional[GameState] = None
+    _game_state: Optional['GameState'] = None
 
     gameplay_state: GameplayState
     current_menu: Optional['Introduction']
