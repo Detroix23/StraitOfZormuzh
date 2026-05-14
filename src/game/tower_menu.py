@@ -21,7 +21,7 @@ class TowerPopUp ():
         self.close_btn = Button (
             self.x,
             self.y,
-            30,
+            28,
             10,
             "Close"
         )
@@ -59,7 +59,7 @@ class TowerPopUp ():
 
         pyxel.text(
             START_X+5,
-            START_Y+4,
+            START_Y+5,
             self.title,
             pyxel.COLOR_GREEN
         )
@@ -74,7 +74,7 @@ class TowerPopUp ():
             state.show_tower_menu = None
             self.visible = False
 
-def hook (state: GameState, position: Vector2D) -> None: # to be renamed 
+"""def hook (state: GameState, position: Vector2D) -> None: # to be renamed 
     state.money -= 300
     pyxel.play(
         SOUND_PLACE_CHANNEL, 
@@ -88,4 +88,4 @@ def hook (state: GameState, position: Vector2D) -> None: # to be renamed
             position.x,
             position.y,
         )
-    )
+    )"""

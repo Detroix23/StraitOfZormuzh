@@ -186,4 +186,12 @@ class Button:
     def draw(self) -> None:
         col = pyxel.COLOR_ORANGE if self.is_hovered() else pyxel.COLOR_GREEN
         pyxel.rectb(self.x, self.y, self.width, self.height, col)
-        pyxel.text(self.x + 4, self.y + 4, self.label, col)
+        pyxel.text(self.x + 4, self.y + 2, self.label, col)
+
+
+class ImageButton (Button):
+    def __init__(self, x: int, y: int, width: int, height: int, image) -> None:
+        super().__init__(x, y, width, height, image)
+
+    def draw(self) -> None:
+        
