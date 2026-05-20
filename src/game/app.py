@@ -12,6 +12,7 @@ import pyxel
 
 # Internal imports.
 from helpers.debug import debugger
+from helpers import export_sprites
 from game.constants import (
     PYXRES_PATH, DISCLAIMER_MESSAGE_FR, QUIT_KEY,
     WINDOW_TITLE, WINDOW_HEIGHT, WINDOW_WIDTH, WINDOW_FPS
@@ -98,6 +99,10 @@ class App(SceneObject):
         # Set 'retro' mode.
         pyxel.screen_mode(2)
 
+        export_sprites.image(0, (32, 0), (8, 8))
+
+        return
+
     def run(self) -> None:
         """
         Lance le jeu et son interface.
@@ -111,6 +116,8 @@ class App(SceneObject):
         print(DISCLAIMER_MESSAGE_FR)
         pyxel.run(self.update, self.draw)
 
+        return
+
     def fin(self) -> None:
         """
         Ferme le jeu.
@@ -123,11 +130,9 @@ class App(SceneObject):
         """
         Renvoie un ID unique pour toute `Entity`.
         grâce aux `IdAssigner` qui sauvegardent `new` dans leur registre.
-
-        *Portage au même niveau la méthode `set_id` de `state`.*
         """
         if new.is_effect():
-            return self.state.effects.get_id_for(new)   # pyright: ignore[reportArgumentType]
+            return self.state.effects.get_id_for(new)   # type: ignore[arg-type]
         else:
             return self.state.entities.get_id_for(new)
 
@@ -149,6 +154,9 @@ class App(SceneObject):
             self.state.wave_spawns = 0
 
     def start_pause(self) -> None:
+        """
+        *Porte la méthode `start_pause` de `GameState` au même niveau.*
+        """
         self.state.start_pause()
         return
 

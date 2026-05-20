@@ -123,17 +123,17 @@ class InformationPad(SceneObject):
         Affiche le text et le *tac-pad*, en fonction de l'état de jeu.
         """
         if self.state.gameplay_state == GameplayState.GAME_OVER:
-            for line, text in enumerate(self.texts_game_over):
+            for y, line in enumerate(self.texts_game_over):
                 pyxel.text(
                     25,
-                    1 + line * 8,
-                    text,
+                    1 + y * 8,
+                    line,
                     pyxel.COLOR_GRAY,
                 )
                 pyxel.text(
                     26,
-                    1 + line * 8,
-                    text,
+                    1 + y * 8,
+                    line,
                     pyxel.COLOR_WHITE,
                 )
         else:
@@ -149,11 +149,11 @@ class InformationPad(SceneObject):
                     colkey=TRANSPARENCY
                 )
 
-            for column, texts in enumerate(self.texts_columns):
-                for line, text in enumerate(texts):
+            for y, texts in enumerate(self.texts_columns):
+                for x, text in enumerate(texts):
                     text.draw_with(
-                        4 + column * 40,
-                        133 + line * 8,
+                        4 + y * 40,
+                        133 + x * 8,
                     )
         
             

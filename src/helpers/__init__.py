@@ -10,3 +10,5 @@ from . import debug
 
 if not hasattr(debug, "debugger"):
     debug.Debugger(-1)
+
+from . import export_sprites
