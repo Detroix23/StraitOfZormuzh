@@ -66,3 +66,11 @@ BUILD_TILES_GROUND: Final[set[tuple[int, int]]] = {
     (4, 8),
     (5, 8),
 }
+
+# Moved from mouse.py to here
+MOUSE_COLOR: int = pyxel.COLOR_GREEN
+RADAR_SPIN_SPEED: float = 6.0
+SOUND_PLACE_CHANNEL: int = 2
+SOUND_PLACE_ID: int = 12
+SOUND_RADAR_SPIN_CHANNEL: int = 2
+SOUND_RADAR_SPIN_ID: int = 13

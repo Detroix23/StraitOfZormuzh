@@ -63,6 +63,7 @@ class GameState:
     pause_time: int
     wave_spawns: int
     wave_out: bool
+    show_tower_menu: Optional[tuple[int, int]]
 
     def __new__(cls, wave_pause: int) -> 'GameState':
         """
@@ -96,6 +97,7 @@ class GameState:
         self.pause_time = 0
         self.wave_spawns = 0
         self.wave_out = False
+        self.show_tower_menu = None
         
     def list_entities(self) -> list['Entity']:
         return self.entities.get_registered()
