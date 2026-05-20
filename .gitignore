@@ -5,12 +5,13 @@
 /logs/*
 
 # Python
-**.pyc
+*.pyc
 */__pycache__
 /dist
 *.egg-info
 /build
 *.spec 
+.mypy_cache
 
 # Doc
 !README.md
