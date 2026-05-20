@@ -94,7 +94,7 @@ class InformationPad(SceneObject):
         self.texts_columns = [
             [
                 Text("Lifes:0", pyxel.COLOR_GREEN, 1),
-                Text("Waves:0", pyxel.COLOR_GREEN, 1),
+                Text("Wave:0", pyxel.COLOR_GREEN, 1),
                 Text("Pause:0", pyxel.COLOR_GREEN, 1),
             ], [
                 Text("Dinars:0", pyxel.COLOR_GREEN, 1),
@@ -107,7 +107,7 @@ class InformationPad(SceneObject):
         """
         if not self.state.is_game_over():
             self.texts_columns[0][0].update_with(f"Lifes:{self.state.life}")
-            self.texts_columns[0][1].update_with(f"Waves:{self.state.wave}")
+            self.texts_columns[0][1].update_with(f"Wave:{self.state.wave}")
             self.texts_columns[1][0].update_with(f"Dinars:{self.state.money}")
 
 
@@ -166,13 +166,13 @@ def hack_character() -> str:
 
 
 class Button:
-    def __init__(self, x: int, y: int, width: int, height: int, label: str) -> None:
+    def __init__(self, x: int, y: int, width: int, height: int, label: str, enabled: bool) -> None:
         self.x: int = x
         self.y: int = y 
         self.width: int = width
         self.height: int = height
         self.label: str = label
-
+        self.enabled: bool = enabled
     
     def is_hovered(self) -> bool:
         return (
@@ -181,17 +181,22 @@ class Button:
         )
     
     def is_clicked(self) -> bool:
-        return self.is_hovered() and pyxel.btnp(pyxel.MOUSE_BUTTON_LEFT)
+        if self.enabled:
+            return self.is_hovered() and pyxel.btnp(pyxel.MOUSE_BUTTON_LEFT)
+        else:
+            return False
     
     def draw(self) -> None:
-        col = pyxel.COLOR_ORANGE if self.is_hovered() else pyxel.COLOR_GREEN
+        
+        col = pyxel.COLOR_GREEN
+        if self.is_hovered() and self.enabled:
+            col = pyxel.COLOR_LIGHT_BLUE
+        elif not self.enabled:
+            col = pyxel.COLOR_ORANGE
+         
+
         pyxel.rectb(self.x, self.y, self.width, self.height, col)
         pyxel.text(self.x + 4, self.y + 2, self.label, col)
 
 
-class ImageButton (Button):
-    def __init__(self, x: int, y: int, width: int, height: int, image) -> None:
-        super().__init__(x, y, width, height, image)
 
-    def draw(self) -> None:
-        

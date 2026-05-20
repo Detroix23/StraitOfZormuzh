@@ -66,6 +66,7 @@ class Mouse:
                     tile in BUILD_TILES_GROUND
                     and position not in self.state.slots
                     and self.state.gameplay_state == GameplayState.PAUSE
+                    and self.state.show_tower_menu == None
                 ):  
                     self.state.show_tower_menu = position
 
