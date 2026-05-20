@@ -21,7 +21,7 @@ from game.states import GameplayState, GameState
 from game.entity import EntityType, Entity
 from game.menu import Introduction
 from game.ships import CargoShip, WarShip, OilShip
-from game.interfaces import InformationPad
+from game.ui import InformationPad
 from game.inputs import Mouse, mouse_clicked
 from game.tower_menu import TowerPopUp
 
@@ -75,7 +75,7 @@ class App(SceneObject):
         self.entities_monitor = ""
         self.effects_monitor = ""
         self.tower_popup = TowerPopUp(
-            "Select Tower",
+            "Build",
             0,
             0,
             100,
