@@ -13,7 +13,8 @@ classifiers = [
     "Natural Language :: French",
 ]
 dependencies = [
-    "pyxel"
+    "pyxel",
+    "ruff>=0.17.8",
 ]
 readme = "README.md"
 license = "CC-BY-4.0"

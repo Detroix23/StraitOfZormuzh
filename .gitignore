@@ -10,6 +10,7 @@
 /dist
 *.egg-info
 .mypy_cache
+.ruff_cache
 
 # Doc
 !README.md
