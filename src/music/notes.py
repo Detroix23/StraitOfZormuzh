@@ -82,4 +82,5 @@ class Note:
         code = ""
         code += f"O{self.octave}"
         code += f"L{self.length}"
-        code +=  
+        ...
+        

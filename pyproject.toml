@@ -14,7 +14,6 @@ classifiers = [
 ]
 dependencies = [
     "pyxel",
-    "ruff>=0.17.8",
 ]
 readme = "README.md"
 license = "CC-BY-4.0"
@@ -33,3 +32,8 @@ namespaces = false
 
 [tool.mypy]
 strict = true
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.8",
+]
