@@ -22,6 +22,7 @@ def main() -> None:
     
     wave_pause: int = constants.DEFAULT_WAVE_PAUSE
     enable_music: bool = True
+    enable_menu = True
     debug.Debugger(level=-1)
 
     if "--debug" in arguments:
@@ -34,10 +35,14 @@ def main() -> None:
     if "--no-music" in arguments:
         debug.debugger.print("game.main() Argument: `--no-music` enabled.")
         enable_music = False
-    
+    if "--no-menu" in arguments:
+        debug.debugger.print("game.main() Argument: `--no-menu` enabled.")
+        enable_menu = False
+
     application = app.App(
         wave_pause,
         enable_music,
+        enable_menu,
     )
 
     application.run()

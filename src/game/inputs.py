@@ -4,33 +4,24 @@ src/game/inputs.py
 """
 import pyxel
 
-from maths.vectors import Vector2D
-from game.constants import BUILD_TILES_GROUND
-from game.states import GameState
-from game.drone_tower import TowerDrone
+from game.constants import BUILD_TILES_GROUND, MOUSE_COLOR,RADAR_SPIN_SPEED,SOUND_PLACE_CHANNEL,SOUND_PLACE_ID,SOUND_RADAR_SPIN_CHANNEL,SOUND_RADAR_SPIN_ID
+from game.states import GameState, GameplayState
 
 
 class Mouse:
     """
     Gère la souris, clicks et affichage.
     """
-    MOUSE_COLOR: int = pyxel.COLOR_GREEN
-    RADAR_SPIN_SPEED: float = 3.0
-    SOUND_PLACE_CHANNEL: int = 2
-    SOUND_PLACE_ID: int = 12
-    SOUND_RADAR_SPIN_CHANNEL: int = 2
-    SOUND_RADAR_SPIN_ID: int = 13
+
 
     state: GameState
     click_time: int
     radar_spin: float
-    radar_spin_speed: float
 
     def __init__(self, state: GameState) -> None:
         self.state = state
         self.click_time = 0
         self.radar_spin = 0.0
-        self.radar_spin_speed = 10.0
 
     def update(self) -> None:
         if self.state.is_game_over():
@@ -41,8 +32,8 @@ class Mouse:
             if pyxel.btnp(pyxel.MOUSE_BUTTON_LEFT):
                 self.click_time = 10
                 pyxel.play(
-                    self.SOUND_PLACE_CHANNEL, 
-                    self.SOUND_PLACE_ID, 
+                    SOUND_PLACE_CHANNEL, 
+                    SOUND_PLACE_ID, 
                     sec=0.1,
                     resume=True,
                 )
@@ -51,14 +42,14 @@ class Mouse:
                 self.click_time -= 1
 
             if pyxel.btnp(pyxel.MOUSE_BUTTON_RIGHT):
-                self.radar_spin = (self.radar_spin + self.radar_spin_speed) % 90.0
+                self.radar_spin = (self.radar_spin + RADAR_SPIN_SPEED) % 90.0
                 pyxel.play(
-                    self.SOUND_RADAR_SPIN_CHANNEL, 
-                    self.SOUND_RADAR_SPIN_ID, 
+                    SOUND_RADAR_SPIN_CHANNEL, 
+                    SOUND_RADAR_SPIN_ID, 
                     resume=True,
                 )
             elif self.radar_spin % 90.0 != 0.0:
-                self.radar_spin: float = min(90.0, self.radar_spin + self.radar_spin_speed)
+                self.radar_spin: float = min(90.0, self.radar_spin + RADAR_SPIN_SPEED)
             
             # Construction.
             if pyxel.btnp(pyxel.MOUSE_BUTTON_LEFT):
@@ -74,22 +65,12 @@ class Mouse:
                 if (
                     tile in BUILD_TILES_GROUND
                     and position not in self.state.slots
-                    and self.state.money >= 300
+                    and self.state.gameplay_state == GameplayState.PAUSE
+                    and self.state.show_tower_menu == None
                 ):  
-                    self.state.money -= 300
-                    self.state.slots.add(position)
-                    TowerDrone(
-                        self.state,
-                        Vector2D(
-                            position[0],
-                            position[1],
-                        )
-                    )
-                    pyxel.play(
-                        self.SOUND_PLACE_CHANNEL, 
-                        self.SOUND_PLACE_ID, 
-                        resume=True,
-                    )   
+                    self.state.show_tower_menu = position
+
+  
     
     def draw(self) -> None:
         if self.state.is_game_over() or self.state.is_introduction():
@@ -108,7 +89,7 @@ class Mouse:
                     pyxel.mouse_y - length * pyxel.sin(self.radar_spin + rotation),
                     pyxel.mouse_x + length * pyxel.cos(self.radar_spin + rotation),
                     pyxel.mouse_y + length * pyxel.sin(self.radar_spin + rotation),
-                    self.MOUSE_COLOR
+                    MOUSE_COLOR
                 )
 
             if self.click_time > 0:
@@ -117,7 +98,7 @@ class Mouse:
                     pyxel.mouse_y - self.click_time,
                     2 * self.click_time,
                     2 * self.click_time,
-                    self.MOUSE_COLOR,
+                    MOUSE_COLOR,
                 )
             
 

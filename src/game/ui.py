@@ -77,6 +77,7 @@ class InformationPad(SceneObject):
     SPRITE_SWEEP_POSITION: tuple[int, int] = (48, 96)
     SPRITE_SWEEP_SIZE: tuple[int, int] = (8, 8)
     SPRITE_SWEEP_IMAGE: int = 0
+    SWEEP_SPEED: int = 4
 
     state: GameState
     texts_game_over: list[str]
@@ -92,11 +93,11 @@ class InformationPad(SceneObject):
         ]
         self.texts_columns = [
             [
-                Text("lives:0", pyxel.COLOR_GREEN, 1),
-                Text("waves:0", pyxel.COLOR_GREEN, 1),
-                Text("pause:0", pyxel.COLOR_GREEN, 1),
+                Text("Lifes:0", pyxel.COLOR_GREEN, 1),
+                Text("Wave:0", pyxel.COLOR_GREEN, 1),
+                Text("Pause:0", pyxel.COLOR_GREEN, 1),
             ], [
-                Text("dinars:0", pyxel.COLOR_GREEN, 1),
+                Text("Dinars:0", pyxel.COLOR_GREEN, 1),
             ]]
         
 
@@ -105,17 +106,17 @@ class InformationPad(SceneObject):
         Mets-à-jour le texte et les animations.
         """
         if not self.state.is_game_over():
-            self.texts_columns[0][0].update_with(f"lives:{self.state.life}")
-            self.texts_columns[0][1].update_with(f"waves:{self.state.wave}")
-            self.texts_columns[1][0].update_with(f"dinars:{self.state.money}")
+            self.texts_columns[0][0].update_with(f"Lifes:{self.state.life}")
+            self.texts_columns[0][1].update_with(f"Wave:{self.state.wave}")
+            self.texts_columns[1][0].update_with(f"Dinars:{self.state.money}")
 
 
             if self.state.gameplay_state == GameplayState.PAUSE:
-                self.texts_columns[0][2].update_with(f"pause:{self.state.pause_time}")
+                self.texts_columns[0][2].update_with(f"Pause:{self.state.pause_time}")
             else:
                 self.texts_columns[0][2].update_with("")
 
-            self.swoop_x = (pyxel.frame_count * 2) % pyxel.width
+            self.swoop_x = (pyxel.frame_count * self.SWEEP_SPEED) % pyxel.width
 
     def draw(self) -> None:
         """
@@ -162,3 +163,40 @@ def hack_character() -> str:
     Renvoie un caractère aléatoire dans un plage fixée.
     """
     return chr(random.randint(35, 127))    
+
+
+class Button:
+    def __init__(self, x: int, y: int, width: int, height: int, label: str, enabled: bool) -> None:
+        self.x: int = x
+        self.y: int = y 
+        self.width: int = width
+        self.height: int = height
+        self.label: str = label
+        self.enabled: bool = enabled
+    
+    def is_hovered(self) -> bool:
+        return (
+            self.x <= pyxel.mouse_x <= self.x + self.width
+            and self.y <= pyxel.mouse_y <= self.y + self.height
+        )
+    
+    def is_clicked(self) -> bool:
+        if self.enabled:
+            return self.is_hovered() and pyxel.btnp(pyxel.MOUSE_BUTTON_LEFT)
+        else:
+            return False
+    
+    def draw(self) -> None:
+        
+        col = pyxel.COLOR_GREEN
+        if self.is_hovered() and self.enabled:
+            col = pyxel.COLOR_LIGHT_BLUE
+        elif not self.enabled:
+            col = pyxel.COLOR_ORANGE
+         
+
+        pyxel.rectb(self.x, self.y, self.width, self.height, col)
+        pyxel.text(self.x + 4, self.y + 2, self.label, col)
+
+
+

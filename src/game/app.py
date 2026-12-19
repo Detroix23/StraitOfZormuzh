@@ -22,8 +22,9 @@ from game.states import GameplayState, GameState
 from game.entity import EntityType, Entity
 from game.menu import Introduction
 from game.ships import CargoShip, WarShip, OilShip
-from game.interfaces import InformationPad
+from game.ui import InformationPad
 from game.inputs import Mouse, mouse_clicked
+from game.tower_menu import TowerPopUp
 
 
 @final
@@ -46,6 +47,7 @@ class App(SceneObject):
         self,
         wave_pause: int,
         music_enabled: bool,
+        enable_menu: bool,
     ) -> None:
         """
         Crée l'instance d'`App`. *Ne lance pas le jeu*.
@@ -60,6 +62,8 @@ class App(SceneObject):
             quit_key=pyxel.KEY_NONE,
         )
         self.music_enabled = music_enabled
+        self.menu_enabled = enable_menu
+
         self.state = GameState(
             wave_pause,
         )
@@ -71,6 +75,15 @@ class App(SceneObject):
         self.monitor = False
         self.entities_monitor = ""
         self.effects_monitor = ""
+        self.tower_popup = TowerPopUp(
+            "Build",
+            0,
+            0,
+            100,
+            125,
+        )
+        if not enable_menu:
+            self.state.start_pause()
 
         try:
             pyxel.load(str(PYXRES_PATH))
@@ -153,7 +166,7 @@ class App(SceneObject):
         """
         if pyxel.btn(QUIT_KEY):
             self.fin()
-
+        
         self.introduction.update()
 
         if self.state.gameplay_state == GameplayState.INTRODUCTION:
@@ -206,6 +219,7 @@ class App(SceneObject):
                 debugger.print(f"game.app.App.update() Killed effect: {effect}")
                 self.state.effects.delete_id(effect.get_id())
 
+        self.tower_popup.update(self.state)
 
         self.information_pad.update()
         self.mouse.update()
@@ -257,7 +271,9 @@ class App(SceneObject):
 
             # Interfaces.
             self.information_pad.draw()
-        
-        self.introduction.draw()
+        if self.menu_enabled:
+            self.introduction.draw()
 
+        if self.tower_popup.visible:
+            self.tower_popup.draw()
         self.mouse.draw()
